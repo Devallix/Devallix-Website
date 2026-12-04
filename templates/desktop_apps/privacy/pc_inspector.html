@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block title %}PC Inspector Privacy Policy - {{ block.super }}{% endblock %}
+{% block meta_description %}How PC Inspector handles information: a local-only system monitor with no telemetry, no analytics and no cloud service.{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center" data-aos="fade-up">
+                <span class="badge-custom mb-3"><i class="fas fa-shield-alt me-1"></i> Legal</span>
+                <h1 class="section-title">Privacy <span class="accent">Policy</span></h1>
+                <p class="mb-0" style="color:var(--text-dim);">
+                    PC Inspector &middot; Effective 30 November 2026
+                </p>
+                <div class="divider divider-center"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<section class="section-padding">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8" data-aos="fade-up">
+                <p style="color:var(--text-muted);">
+                    <a href="{{ app.get_absolute_url }}" style="color:var(--accent-primary);">
+                        <i class="fas fa-arrow-left me-1"></i> Back to {{ app.name }}
+                    </a>
+                </p>
+                <div class="card-custom">
+                    <p style="color:var(--text-dim);font-size:0.9rem;margin-bottom:1rem;">
+                        <strong>Effective date:</strong> 30 November 2026<br>
+                        <strong>Last updated:</strong> 30 November 2026<br>
+                        <strong>Developer:</strong> Devallix &mdash;
+                        <a href="https://www.devallix.com" target="_blank" rel="noopener">https://www.devallix.com</a>
+                    </p>
+                    <p style="color:var(--text-muted);">
+                        This policy explains how PC Inspector handles information. It applies to the desktop
+                        application and to its Microsoft Store listing.
+                    </p>
+
+                    <h4 class="fw-bold mt-4 mb-2">1. The short version</h4>
+                    <p style="color:var(--text-muted);">
+                        PC Inspector is a local-only system monitor. It reads information from your computer and
+                        displays it to you. It does <strong>not</strong> send that information to Devallix, to
+                        Microsoft, or to any third party. There is no account, no telemetry, no analytics and no
+                        cloud service.
+                    </p>
+
+                    <h4 class="fw-bold mt-4 mb-2">2. Information displayed in the app</h4>
+                    <p style="color:var(--text-muted);">
+                        To show the dashboard and detail pages, PC Inspector reads the following from the device it
+                        runs on:
+                    </p>
+                    <ul style="color:var(--text-muted);line-height:1.9;">
+                        <li>operating system name and version, computer hostname, local IP address and uptime;</li>
+                        <li>CPU model, core counts, clock frequency and per-core utilisation;</li>
+                        <li>physical and swap memory usage;</li>
+                        <li>disk partitions, capacity, free space and read/write activity;</li>
+                        <li>battery charge, charging state and estimated time remaining (where a battery exists);</li>
+                        <li>network byte counters;</li>
+                        <li>the list of running processes (PID, name, status, CPU %, memory usage);</li>
+                        <li>optional NVIDIA GPU information, when an NVIDIA GPU and the NVML library are available.</li>
+                    </ul>
+                    <p style="color:var(--text-muted);">
+                        Some of this &mdash; for example the hostname, IP address and process names &mdash; can be
+                        considered personal information in some jurisdictions. It is processed <strong>only on your
+                        device</strong> and is shown only inside the app window.
+                    </p>
+
+                    <h4 class="fw-bold mt-4 mb-2">3. What we do not do</h4>
+                    <p style="color:var(--text-muted);">PC Inspector does not:</p>
+                    <ul style="color:var(--text-muted);line-height:1.9;">
+                        <li>collect, transmit or store system metrics on a remote server;</li>
+                        <li>send telemetry, analytics, crash reports or usage data;</li>
+                        <li>require you to sign in or create an account;</li>
+                        <li>read your files, clipboard, keystrokes, browser history or communications;</li>
+                        <li>change Windows settings or pin itself to the taskbar or Start menu;</li>
+                        <li>run at startup or in the background after you close it;</li>
+                        <li>share information with advertisers or data brokers.</li>
+                    </ul>
+                    <p style="color:var(--text-muted);">
+                        The app makes no network requests of its own. The only outbound action is when
+                        <strong>you</strong> click a website link; that link opens in your default browser, and your
+                        browser's and the destination website's policies then apply.
+                    </p>
+
+                    <h4 class="fw-bold mt-4 mb-2">4. Information stored on your device</h4>
+                    <p style="color:var(--text-muted);">
+                        PC Inspector does not write metric data to disk. CPU, memory, network and disk history is
+                        kept in memory only and is discarded when the app closes.
+                    </p>
+                    <p style="color:var(--text-muted);">
+                        The project includes an optional local preferences mechanism at
+                        <code>%USERPROFILE%\.sysmon\settings.json</code>, but the current release does not use it and
+                        does not create that file. If a future release enables user-configurable preferences, it will
+                        contain only display settings such as refresh interval and chart length &mdash; never metric
+                        history. You can delete the <code>.sysmon</code> folder from your user profile at any time.
+                    </p>
+
+                    <h4 class="fw-bold mt-4 mb-2">5. Process termination</h4>
+                    <p style="color:var(--text-muted);">
+                        The <strong>End Task</strong> control lets you terminate a running process. It acts only after
+                        you select a process and confirm the action in a dialog. Windows permissions still apply: the
+                        app cannot end protected processes or processes owned by other users without the appropriate
+                        rights. No process actions are reported anywhere.
+                    </p>
+
+                    <h4 class="fw-bold mt-4 mb-2">6. Legal basis and your control</h4>
+                    <p style="color:var(--text-muted);">
+                        Because all processing happens locally under your control, Devallix does not act as a remote
+                        data controller for the metrics shown. You control the app: closing it stops all collection,
+                        and no metric data is written to disk.
+                    </p>
+
+                    <h4 class="fw-bold mt-4 mb-2">7. Children</h4>
+                    <p style="color:var(--text-muted);">
+                        PC Inspector is not directed at children under 13 and does not knowingly collect information
+                        from them.
+                    </p>
+
+                    <h4 class="fw-bold mt-4 mb-2">8. Security</h4>
+                    <p style="color:var(--text-muted);">
+                        The app uses standard Windows APIs through <code>psutil</code> and Qt. It does not run with
+                        administrator rights by default and does not use undocumented APIs. As with any system tool,
+                        only use the process-termination feature on software you are authorised to manage.
+                    </p>
+
+                    <h4 class="fw-bold mt-4 mb-2">9. Changes to this policy</h4>
+                    <p style="color:var(--text-muted);">
+                        If the app gains features that change how information is handled, this policy will be updated
+                        and the effective date above will change. The current version is always available in the app's
+                        <strong>About &rarr; Privacy Policy</strong> dialog and on the Store listing.
+                    </p>
+
+                    <h4 class="fw-bold mt-4 mb-2">10. Contact</h4>
+                    <p style="color:var(--text-muted);">
+                        Questions about this policy or the app can be sent to
+                        <a href="mailto:devallix@yahoo.com">devallix@yahoo.com</a> or through the
+                        <a href="{% url 'contact:contact' %}">contact page</a> at
+                        <a href="https://www.devallix.com" target="_blank" rel="noopener">https://www.devallix.com</a>.
+                    </p>
+                </div>
+                <p class="mt-4" style="color:var(--text-muted);">
+                    <a href="{{ app.get_absolute_url }}" style="color:var(--accent-primary);">
+                        <i class="fas fa-arrow-left me-1"></i> Back to {{ app.name }}
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
