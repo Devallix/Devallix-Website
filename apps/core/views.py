@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.contrib.staticfiles import finders
 from django.db.models import Count
 from django.http import FileResponse, Http404, HttpResponse
@@ -10,6 +11,7 @@ from django.views.static import serve as static_serve
 from django.views.generic import TemplateView
 
 from apps.core.models import SiteSettings
+from apps.core.utils import breadcrumbs_json_ld, json_ld
 from apps.desktop_apps.models import DesktopApplication
 from apps.web_projects.models import WebProject
 from apps.mobile_apps.models import MobileApp
@@ -195,7 +197,7 @@ def llms_txt(request):
     )
 
     lines = [
-        f'# {site.site_name}',
+        f'# {site.short_name}',
         '',
         f'> {description}',
         '',
@@ -293,6 +295,59 @@ class HomeView(TemplateView):
 
 class AboutView(TemplateView):
     template_name = 'core/about.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        base_url = f'https://{settings.SITE_DOMAIN}'
+        site = SiteSettings.load()
+        user = (
+            get_user_model().objects.filter(is_superuser=True).first()
+            or get_user_model().objects.first()
+        )
+
+        person = {
+            '@type': 'Person',
+            'name': site.short_name,
+            'url': f'{base_url}/about/',
+            'jobTitle': 'Full-Stack Software Developer & Graphic Designer',
+            'worksFor': {
+                '@type': 'Organization',
+                'name': site.short_name,
+                'url': f'{base_url}/',
+            },
+        }
+        if user:
+            full_name = user.get_full_name().strip()
+            if full_name:
+                person['name'] = full_name
+            if user.job_title:
+                person['jobTitle'] = user.job_title
+            if user.bio:
+                person['description'] = user.bio[:300]
+            else:
+                person['description'] = (
+                    'Full-stack software developer and graphic designer building '
+                    'high-performance web, desktop and mobile applications.'
+                )
+            if user.avatar:
+                person['image'] = f'{base_url}{user.avatar.url}'
+            same_as = [
+                url for url in (
+                    user.website, user.github, user.linkedin, user.twitter
+                ) if url
+            ]
+            if same_as:
+                person['sameAs'] = same_as
+
+        context['person_json_ld'] = json_ld({
+            '@context': 'https://schema.org',
+            '@graph': [person],
+        })
+        context['breadcrumbs_json_ld'] = breadcrumbs_json_ld([
+            ('Home', f'{base_url}/'),
+            ('About', f'{base_url}/about/'),
+        ])
+        return context
 
 
 class SkillsView(TemplateView):

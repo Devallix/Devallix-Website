@@ -4,10 +4,12 @@ from django.shortcuts import get_object_or_404, redirect
 from django.http import JsonResponse
 from django.contrib import messages
 from django.db.models import Count, Q
+from django.urls import reverse
+from django.utils.html import strip_tags
 from .models import BlogPost, BlogCategory, Tag, Comment, PostLike, BlogSubCategory, BlogSubCategory
 from .forms import CommentForm
 from apps.core.models import SiteSettings
-from apps.core.utils import get_client_ip, json_ld
+from apps.core.utils import breadcrumbs_json_ld, get_client_ip, json_ld
 
 
 class BlogListView(ListView):
@@ -44,8 +46,8 @@ class BlogListView(ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['categories'] = BlogCategory.objects.annotate(
-            posts_count=Count('posts')
-        )
+            posts_count=Count('posts', filter=Q(posts__status='published'))
+        ).filter(posts_count__gt=0)
         context['tags'] = Tag.objects.all()
         context['search_query'] = self.request.GET.get('q', '')
         context['current_category'] = self.request.GET.get('category', '')
@@ -91,11 +93,11 @@ class BlogPostDetailView(DetailView):
         base_url = f"https://{settings.SITE_DOMAIN}"
         article_url = f"{base_url}{self.object.get_absolute_url()}"
         site = SiteSettings.load()
-        description = (
+        description = strip_tags(str(
             self.object.meta_description
             or self.object.excerpt
             or self.object.content[:300]
-        )
+        ))[:300]
         article = {
             '@type': 'BlogPosting',
             'headline': self.object.title[:110],
@@ -106,10 +108,11 @@ class BlogPostDetailView(DetailView):
             'author': {
                 '@type': 'Person',
                 'name': self.object.author.get_full_name() or self.object.author.username,
+                'url': f'{base_url}/about/',
             },
             'publisher': {
                 '@type': 'Organization',
-                'name': site.site_name,
+                'name': site.short_name,
                 'url': f'{base_url}/',
             },
             'inLanguage': 'en',
@@ -127,6 +130,18 @@ class BlogPostDetailView(DetailView):
             '@context': 'https://schema.org',
             '@graph': [article],
         })
+
+        breadcrumb_items = [
+            ('Home', f'{base_url}/'),
+            ('Blog', f'{base_url}{reverse("blog:post_list")}'),
+        ]
+        if self.object.category:
+            breadcrumb_items.append((
+                self.object.category.name,
+                f'{base_url}{self.object.category.get_absolute_url()}',
+            ))
+        breadcrumb_items.append((self.object.title, article_url))
+        context['breadcrumbs_json_ld'] = breadcrumbs_json_ld(breadcrumb_items)
         return context
 
     def get_object(self, queryset=None):
@@ -139,6 +154,23 @@ class BlogPostDetailView(DetailView):
         obj.views_count += 1
         obj.save(update_fields=['views_count'])
         return obj
+
+
+def legacy_ai_category_redirect(request):
+    """Permanently redirect the misspelled Artificial Intelligence category."""
+    return redirect(
+        'blog:category_detail', slug='artificial-intelligence', permanent=True
+    )
+
+
+def legacy_ai_post_redirect(request, slug):
+    """Permanently redirect old post URLs that used the misspelled slug."""
+    return redirect(
+        'blog:post_detail',
+        category_slug='artificial-intelligence',
+        slug=slug,
+        permanent=True,
+    )
 
 
 class BlogPostCommentCreateView(View):
@@ -252,7 +284,15 @@ class BlogCategoryDetailView(ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['category'] = self.category
-        context['categories'] = BlogCategory.objects.all()
+        context['categories'] = BlogCategory.objects.annotate(
+            posts_count=Count('posts', filter=Q(posts__status='published'))
+        ).filter(posts_count__gt=0)
+        base_url = f"https://{settings.SITE_DOMAIN}"
+        context['breadcrumbs_json_ld'] = breadcrumbs_json_ld([
+            ('Home', f'{base_url}/'),
+            ('Blog', f'{base_url}{reverse("blog:post_list")}'),
+            (self.category.name, f'{base_url}{self.category.get_absolute_url()}'),
+        ])
         return context
 
 
@@ -272,6 +312,12 @@ class BlogTagDetailView(ListView):
         context = super().get_context_data(**kwargs)
         context['tag'] = self.tag
         context['tags'] = Tag.objects.all()
+        base_url = f"https://{settings.SITE_DOMAIN}"
+        context['breadcrumbs_json_ld'] = breadcrumbs_json_ld([
+            ('Home', f'{base_url}/'),
+            ('Blog', f'{base_url}{reverse("blog:post_list")}'),
+            (f'#{self.tag.name}', f'{base_url}{self.tag.get_absolute_url()}'),
+        ])
         return context
 
 
@@ -289,12 +335,20 @@ class DirectoryView(ListView):
             return BlogSubCategory.objects.none()
         return BlogSubCategory.objects.filter(
             category=self.useful_category, is_active=True
-        ).annotate(posts_count=Count('posts')).order_by('display_order', 'name')
+        ).annotate(
+            posts_count=Count('posts', filter=Q(posts__status='published'))
+        ).filter(posts_count__gt=0).order_by('display_order', 'name')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['useful_category'] = self.useful_category
         context['search_query'] = self.request.GET.get('q', '')
+        base_url = f"https://{settings.SITE_DOMAIN}"
+        context['breadcrumbs_json_ld'] = breadcrumbs_json_ld([
+            ('Home', f'{base_url}/'),
+            ('Blog', f'{base_url}{reverse("blog:post_list")}'),
+            ('Useful Websites', f'{base_url}{reverse("blog:useful_website_directory")}'),
+        ])
         return context
 
 
@@ -321,4 +375,14 @@ class DirectorySubCategoryView(ListView):
         context = super().get_context_data(**kwargs)
         context['subcategory'] = self.subcategory
         context['search_query'] = self.request.GET.get('q', '')
+        base_url = f"https://{settings.SITE_DOMAIN}"
+        context['breadcrumbs_json_ld'] = breadcrumbs_json_ld([
+            ('Home', f'{base_url}/'),
+            ('Blog', f'{base_url}{reverse("blog:post_list")}'),
+            ('Useful Websites', f'{base_url}{reverse("blog:useful_website_directory")}'),
+            (
+                self.subcategory.name,
+                f'{base_url}{self.subcategory.get_absolute_url()}',
+            ),
+        ])
         return context

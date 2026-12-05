@@ -1,5 +1,8 @@
+from django.conf import settings
+from django.urls import reverse
 from django.views.generic import ListView, DetailView
 from .models import GraphicDesignProject
+from apps.core.utils import breadcrumbs_json_ld, json_ld
 
 
 class DesignListView(ListView):
@@ -47,4 +50,36 @@ class DesignDetailView(DetailView):
         context['related_designs'] = GraphicDesignProject.objects.filter(
             published=True
         ).exclude(pk=self.object.pk)[:3]
+
+        base_url = f"https://{settings.SITE_DOMAIN}"
+        design_url = f"{base_url}{self.object.get_absolute_url()}"
+        design = {
+            '@type': 'CreativeWork',
+            'name': self.object.name,
+            'description': (
+                self.object.meta_description
+                or self.object.short_description
+                or self.object.description
+            )[:300],
+            'url': design_url,
+            'genre': self.object.get_category_display(),
+            'creator': {
+                '@type': 'Person',
+                'name': 'Devallix',
+                'url': f'{base_url}/about/',
+            },
+        }
+        if self.object.image:
+            design['image'] = f"{base_url}{self.object.image.url}"
+        if self.object.project_url:
+            design['sameAs'] = self.object.project_url
+        context['design_json_ld'] = json_ld({
+            '@context': 'https://schema.org',
+            '@graph': [design],
+        })
+        context['breadcrumbs_json_ld'] = breadcrumbs_json_ld([
+            ('Home', f'{base_url}/'),
+            ('Graphic Design', f"{base_url}{reverse('graphic_design:design_list')}"),
+            (self.object.name, design_url),
+        ])
         return context

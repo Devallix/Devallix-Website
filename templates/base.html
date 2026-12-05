@@ -12,31 +12,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>{% block title %}{{ site_settings.meta_title|default:site_settings.site_name|default:'Devallix' }}{% endblock %}</title>
-    <meta name="description" content="{% block meta_description %}{{ site_settings.meta_description|default:'Professional Software Developer Portfolio & Application Distribution Platform' }}{% endblock %}">
+    <title>{% block title %}{{ site_short_name }}{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}{{ site_settings.meta_description|default:'Professional software developer portfolio, desktop applications and technical articles.'|truncatechars:160 }}{% endblock %}">
     <meta name="keywords" content="{% block meta_keywords %}{{ site_settings.meta_keywords|default:'developer, portfolio, software, applications' }}{% endblock %}">
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
-    <meta name="author" content="{{ site_settings.site_name|default:'Devallix' }}">
+    <meta name="robots" content="{% block robots %}index, follow, max-image-preview:large, max-snippet:-1{% endblock %}">
+    <meta name="author" content="{{ site_short_name }}">
     <meta name='impact-site-verification' value='0a6e2f35-40a2-41ec-b7e9-d06539bd69c9'>
+    {% block og_image %}
     {% if og_image_url %}
     <meta property="og:image" content="{{ og_image_url }}">
     <meta name="twitter:image" content="{{ og_image_url }}">
     {% endif %}
-    <meta property="og:site_name" content="{{ site_settings.site_name|default:'Devallix' }}">
+    {% endblock %}
+    <meta property="og:site_name" content="{{ site_short_name }}">
     <meta property="og:locale" content="en_US">
-    <meta property="og:title" content="{% block og_title %}{{ site_settings.meta_title|default:site_settings.site_name }}{% endblock %}">
-    <meta property="og:description" content="{% block og_description %}{{ site_settings.meta_description|default:site_settings.site_tagline }}{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}{{ site_short_name }}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{{ site_settings.meta_description|default:site_settings.site_tagline|default:''|truncatechars:200 }}{% endblock %}">
     <meta property="og:type" content="{% block og_type %}website{% endblock %}">
     <meta property="og:url" content="{% block og_url %}{{ canonical_url }}{% endblock %}">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{% block twitter_title %}{{ site_settings.meta_title|default:site_settings.site_name|default:'Devallix' }}{% endblock %}">
-    <meta name="twitter:description" content="{% block twitter_description %}{{ site_settings.meta_description|default:site_settings.site_tagline|default:'' }}{% endblock %}">
+    <meta name="twitter:title" content="{% block twitter_title %}{{ site_short_name }}{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}{{ site_settings.meta_description|default:site_settings.site_tagline|default:''|truncatechars:200 }}{% endblock %}">
 
     {% block canonical %}
     <link rel="canonical" href="{{ canonical_url }}">
     {% endblock %}
 
     <script type="application/ld+json">{{ site_json_ld|safe }}</script>
+    {% if breadcrumbs_json_ld %}<script type="application/ld+json">{{ breadcrumbs_json_ld|safe }}</script>{% endif %}
     {% block structured_data %}{% endblock %}
 
     <link rel="icon" href="{% url 'core:favicon' %}?v={{ site_settings.updated_at|date:'U' }}">

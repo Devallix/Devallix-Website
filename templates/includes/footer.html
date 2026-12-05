@@ -10,7 +10,7 @@
             <div class="col-lg-4 col-md-6">
                 <div class="d-flex flex-wrap align-items-center justify-content-center gap-2 mb-4">
                     {% if site_settings.logo %}
-                    <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.site_name }}" height="32">
+                    <img loading="lazy" decoding="async" src="{{ site_settings.logo.url }}" alt="{{ site_settings.site_name }}" height="32">
                     {% else %}
                     <div style="width:32px;height:32px;border-radius:8px;background:var(--accent-primary);display:flex;align-items:center;justify-content:center;">
                         <span style="color:var(--bg-primary);font-weight:800;">D</span>

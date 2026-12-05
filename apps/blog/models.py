@@ -56,7 +56,9 @@ class BlogSubCategory(models.Model):
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):
-        return reverse('blog:subcategory_detail', kwargs={'slug': self.slug})
+        return reverse(
+            'blog:useful_website_directory_subcategory', kwargs={'slug': self.slug}
+        )
 
 
 class Tag(models.Model):

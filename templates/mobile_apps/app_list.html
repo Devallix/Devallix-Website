@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
 {% load humanize %}
 
-{% block title %}Mobile Apps - {{ block.super }}{% endblock %}
-{% block meta_description %}Browse my portfolio of mobile applications for Android and iOS.{% endblock %}
+{% block title %}Mobile Apps | {{ block.super }}{% endblock %}
+{% block meta_description %}Browse Devallix's mobile applications for Android and iOS, built with Python, Flet and cross-platform frameworks.{% endblock %}
 
 {% block content %}
 <div class="page-header">
@@ -70,11 +70,11 @@
                 <div class="card-custom h-100 hover-lift" style="padding:0;overflow:hidden;">
                     {% if app.image %}
                     <div style="height:200px;overflow:hidden;">
-                        <img src="{{ app.image.url }}" alt="{{ app.name }}" style="width:100%;height:100%;object-fit:cover;transition:transform 0.5s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                        <img loading="lazy" decoding="async" src="{{ app.image.url }}" alt="{{ app.name }}" style="width:100%;height:100%;object-fit:cover;transition:transform 0.5s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
                     </div>
                     {% elif app.logo %}
                     <div style="height:200px;background:linear-gradient(135deg,var(--bg-card),var(--bg-secondary));display:flex;align-items:center;justify-content:center;">
-                        <img src="{{ app.logo.url }}" alt="{{ app.name }}" style="width:96px;height:96px;border-radius:22px;object-fit:cover;">
+                        <img loading="lazy" decoding="async" src="{{ app.logo.url }}" alt="{{ app.name }}" style="width:96px;height:96px;border-radius:22px;object-fit:cover;">
                     </div>
                     {% else %}
                     <div style="height:200px;background:linear-gradient(135deg,var(--bg-card),var(--bg-secondary));display:flex;align-items:center;justify-content:center;">

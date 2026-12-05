@@ -2,6 +2,11 @@
 {% load static %}
 {% load humanize %}
 
+{% block title %}Devallix | Full-Stack Developer, Desktop Apps & Web Design{% endblock %}
+{% block meta_description %}Devallix builds high-performance desktop apps, web platforms, mobile apps and brand design. Explore the portfolio, download the tools, or hire me.{% endblock %}
+{% block og_title %}Devallix | Full-Stack Developer, Desktop Apps & Web Design{% endblock %}
+{% block og_description %}Devallix builds high-performance desktop apps, web platforms, mobile apps and brand design. Explore the portfolio, download the tools, or hire me.{% endblock %}
+
 {% block content %}
 
 <!-- ========== HERO ========== -->
@@ -17,7 +22,7 @@
         <div class="row align-items-center g-5">
             <div class="col-lg-7" data-aos="fade-right" data-aos-delay="200">
                 <div class="d-flex flex-wrap gap-2 mb-4">
-                    <span class="badge-custom"><i class="fas fa-code me-1"></i> 👋 — Full-Stack Developer & Designer</span>
+                    <span class="badge-custom"><i class="fas fa-code me-1"></i> 👋 — Full-Stack Developer & Graphic Designs</span>
                     <span class="badge-custom" style="background:rgba(0,217,255,0.15);color:var(--accent-secondary);border-color:rgba(0,217,255,0.3);"><i class="fas fa-rocket me-1"></i> Available for Hire</span>
                 </div>
                 <h1 class="hero-title">
@@ -25,7 +30,7 @@
                      <span class="gradient-text" id="typed-output" data-texts='["Transforming ideas into innovative digital solutions.","Building digital experiences.","Lets build something beautiful together.","If you can think it, I can build it."]'>Transforming ideas into innovative digital solutions.</span><span class="typing-cursor"></span>
                 </h1>
                 <p class="hero-subtitle">
-                    I design and engineer custom desktop apps, mobile experiences, and modern web applications from the ground up. Explore my work, test-drive my tools, or hire me to bring your next big idea to life.
+                    I design and engineer custom desktop apps,website development services,mobile experiences, and modern web application development from the ground up. Explore my work, test-drive my tools, or hire me to bring your next big idea to life.
                 </p>
                 <div class="d-flex flex-wrap gap-3">
                     <a href="{% url 'portfolio:portfolio' %}" class="btn btn-primary-custom btn-lg hero-btn">
@@ -102,28 +107,28 @@
             <div class="col-lg-3 col-md-6 text-center" data-aos="fade-up" data-aos-delay="100">
                 <div class="p-3">
                     <div class="stat-icon" style="background:rgba(182,255,0,0.1);"><i class="fas fa-desktop" style="color:var(--accent-primary);"></i></div>
-                    <h3 class="fw-bold stat-value"><span data-counter="{{ stats.apps_built|default:0 }}">0</span>+</h3>
+                    <h3 class="fw-bold stat-value"><span data-counter="{{ stats.apps_built|default:0 }}">{{ stats.apps_built|default:0 }}</span>+</h3>
                     <p style="color:var(--text-muted);">Desktop Apps</p>
                 </div>
             </div>
             <div class="col-lg-3 col-md-6 text-center" data-aos="fade-up" data-aos-delay="200">
                 <div class="p-3">
                     <div class="stat-icon" style="background:rgba(0,217,255,0.1);"><i class="fas fa-globe" style="color:var(--accent-secondary);"></i></div>
-                    <h3 class="fw-bold stat-value"><span data-counter="{{ stats.web_projects|default:0 }}">0</span>+</h3>
+                    <h3 class="fw-bold stat-value"><span data-counter="{{ stats.web_projects|default:0 }}">{{ stats.web_projects|default:0 }}</span>+</h3>
                     <p style="color:var(--text-muted);">Web Apps</p>
                 </div>
             </div>
             <div class="col-lg-3 col-md-6 text-center" data-aos="fade-up" data-aos-delay="300">
                 <div class="p-3">
                     <div class="stat-icon" style="background:rgba(182,255,0,0.1);"><i class="fas fa-download" style="color:var(--accent-primary);"></i></div>
-                    <h3 class="fw-bold stat-value"><span data-counter="{{ stats.total_downloads|default:0 }}">0</span>+</h3>
+                    <h3 class="fw-bold stat-value"><span data-counter="{{ stats.total_downloads|default:0 }}">{{ stats.total_downloads|default:0 }}</span>+</h3>
                     <p style="color:var(--text-muted);">Total Downloads</p>
                 </div>
             </div>
             <div class="col-lg-3 col-md-6 text-center" data-aos="fade-up" data-aos-delay="400">
                 <div class="p-3">
                     <div class="stat-icon" style="background:rgba(0,217,255,0.1);"><i class="fas fa-calendar-alt" style="color:var(--accent-secondary);"></i></div>
-                    <h3 class="fw-bold stat-value"><span data-counter="2">0</span>+</h3>
+                    <h3 class="fw-bold stat-value"><span data-counter="2">2</span>+</h3>
                     <p style="color:var(--text-muted);">Years Experience</p>
                 </div>
             </div>
@@ -154,9 +159,9 @@
                         <h6 class="fw-bold mb-2">Key Offerings</h6>
                         <ul class="list-unstyled">
                             <li><i class="fas fa-desktop me-2"></i> Desktop Apps: Native and cross-platform desktop software (Windows, macOS, Linux).</li>
-                            <li><i class="fas fa-globe me-2"></i> Web Apps: Feature-rich, responsive web applications tailored to your business logic.</li>
+                            <li><i class="fas fa-globe me-2"></i> Web Apps: Feature-rich, responsive web application development tailored to your business logic.</li>
                             <li><i class="fas fa-mobile-alt me-2"></i> Mobile Apps: Intuitive and smooth mobile experiences for iOS and Android.</li>
-                            <li><i class="fas fa-code me-2"></i> Websites: Fast, modern, and SEO-optimized business websites and portfolios.</li>
+                            <li><i class="fas fa-code me-2"></i> Websites: Fast, modern, and SEO-optimized business website design and portfolios.</li>
                         </ul>
                     </div>
                 </div>
@@ -173,7 +178,7 @@
                     <div class="service-offerings">
                         <h6 class="fw-bold mb-2">Key Offerings</h6>
                         <ul class="list-unstyled">
-                            <li><i class="fas fa-eye me-2"></i> Logos &amp; Brand Identity: Memorable, unique logos and visual systems that set you apart.</li>
+                            <li><i class="fas fa-eye me-2"></i> Logos &amp; Brand Identity: Memorable, flyer design, business card design that set you apart.</li>
                             <li><i class="fas fa-bullhorn me-2"></i> Marketing Flyers: Engaging, professionally designed promotional flyers for digital and print.</li>
                             <li><i class="fas fa-id-card me-2"></i> Business Cards: Sleek, modern business card designs that leave a lasting impression.</li>
                         </ul>
@@ -217,9 +222,9 @@
     <div class="container">
         <div class="text-center mb-5" data-aos="fade-up">
             <span class="badge-custom mb-3"><i class="fas fa-star me-1"></i> Featured</span>
-            <h2 class="section-title">Featured <span class="accent">Desktop Apps</span></h2>
+            <h2 class="section-title">Featured <span class="accent">Desktop Application Development</span></h2>
             <div class="divider divider-center"></div>
-            <p class="section-subtitle">Explore my latest desktop applications available for download.</p>
+            <p class="section-subtitle">Explore my latest python desktop applications available for download.</p>
         </div>
         <div class="row g-4">
             {% for app in featured_apps %}
@@ -228,7 +233,7 @@
                     {% include 'includes/app_safe_badge.html' %}
                     <div class="d-flex align-items-center gap-3 mb-3" style="padding-right:64px;">
                         {% if app.logo %}
-                        <img src="{{ app.logo.url }}" alt="{{ app.name }}" style="width:56px;height:56px;border-radius:12px;object-fit:cover;">
+                        <img loading="lazy" decoding="async" src="{{ app.logo.url }}" alt="{{ app.name }}" style="width:56px;height:56px;border-radius:12px;object-fit:cover;">
                         {% else %}
                         <div style="width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary));display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                             <i class="fas fa-cube" style="color:var(--bg-primary);font-size:1.3rem;"></i>
@@ -269,9 +274,9 @@
     <div class="container position-relative" style="z-index:1;">
         <div class="text-center mb-5" data-aos="fade-up">
             <span class="badge-custom" style="background:rgba(0,217,255,0.15);color:var(--accent-secondary);border-color:rgba(0,217,255,0.3);"><i class="fas fa-folder-open me-1"></i> Portfolio</span>
-            <h2 class="section-title mt-3">Latest <span class="text-accent-secondary">Web Apps</span></h2>
+            <h2 class="section-title mt-3">Latest <span class="text-accent-secondary">web application development</span></h2>
             <div class="divider divider-center" style="background:var(--accent-secondary);"></div>
-            <p class="section-subtitle">A showcase of web applications and projects I've built and published.</p>
+            <p class="section-subtitle">A showcase of web application development and projects I've built and published.</p>
         </div>
 
         <div class="row g-4">
@@ -280,7 +285,7 @@
                 <div class="card-custom h-100 hover-lift project-card">
                     {% if project.image %}
                     <div class="project-card-image">
-                        <img src="{{ project.image.url }}" alt="{{ project.name }}">
+                        <img loading="lazy" decoding="async" src="{{ project.image.url }}" alt="{{ project.name }}">
                         <div class="project-card-overlay">
                             {% if project.live_demo_url %}
                             <a href="{{ project.live_demo_url }}" class="project-overlay-btn" target="_blank"><i class="fas fa-external-link-alt"></i></a>
@@ -350,7 +355,7 @@
     <div class="container">
         <div class="text-center mb-5" data-aos="fade-up">
             <span class="badge-custom mb-3"><i class="fas fa-mobile-alt me-1"></i> Featured</span>
-            <h2 class="section-title">Featured <span class="accent">Mobile Apps</span></h2>
+            <h2 class="section-title">Featured <span class="accent">Cross Platform Mobile Development</span></h2>
             <div class="divider divider-center"></div>
             <p class="section-subtitle">Android, iOS, and cross-platform apps built for life on the go.</p>
         </div>
@@ -360,11 +365,11 @@
                 <div class="card-custom h-100 hover-lift" style="padding:0;overflow:hidden;">
                     {% if app.image %}
                     <div style="height:200px;overflow:hidden;">
-                        <img src="{{ app.image.url }}" alt="{{ app.name }}" style="width:100%;height:100%;object-fit:cover;">
+                        <img loading="lazy" decoding="async" src="{{ app.image.url }}" alt="{{ app.name }}" style="width:100%;height:100%;object-fit:cover;">
                     </div>
                     {% elif app.logo %}
                     <div style="height:200px;background:linear-gradient(135deg,var(--bg-card),var(--bg-secondary));display:flex;align-items:center;justify-content:center;">
-                        <img src="{{ app.logo.url }}" alt="{{ app.name }}" style="width:96px;height:96px;border-radius:22px;object-fit:cover;">
+                        <img loading="lazy" decoding="async" src="{{ app.logo.url }}" alt="{{ app.name }}" style="width:96px;height:96px;border-radius:22px;object-fit:cover;">
                     </div>
                     {% else %}
                     <div style="height:200px;background:linear-gradient(135deg,var(--bg-card),var(--bg-secondary));display:flex;align-items:center;justify-content:center;">
@@ -421,9 +426,9 @@
     <div class="container">
         <div class="text-center mb-5" data-aos="fade-up">
             <span class="badge-custom mb-3" style="background:rgba(182,255,0,0.1);color:var(--accent-primary);border-color:rgba(182,255,0,0.2);"><i class="fas fa-globe me-1"></i> Resources</span>
-            <h2 class="section-title">Featured <span class="accent">Web Resources</span></h2>
+            <h2 class="section-title">Featured <span class="accent">Best Free Useful Websites</span></h2>
             <div class="divider divider-center" style="background:var(--accent-primary);"></div>
-            <p class="section-subtitle">Discover curated websites and online tools.</p>
+            <p class="section-subtitle">Discover most useful free ai websites</p>
         </div>
         <div class="row g-4">
             {% for subcat in useful_website_subcategories %}
@@ -432,7 +437,7 @@
                     {% if subcat.image %}
                     <div style="height:180px;overflow:hidden;border-radius:var(--radius-md) var(--radius-md) 0 0;position:relative;">
                         <a href="{% url 'blog:useful_website_directory_subcategory' subcat.slug %}">
-                            <img src="{{ subcat.image.url }}" alt="{{ subcat.name }}" style="width:100%;height:100%;object-fit:cover;transition:transform 0.3s ease;">
+                            <img loading="lazy" decoding="async" src="{{ subcat.image.url }}" alt="{{ subcat.name }}" style="width:100%;height:100%;object-fit:cover;transition:transform 0.3s ease;">
                         </a>
                         <span class="badge-custom" style="position:absolute;top:10px;right:10px;z-index:2;background:rgba(182,255,0,0.9);color:var(--bg-primary);border-color:rgba(182,255,0,0.2);font-size:0.65rem;padding:4px 8px;font-weight:600;border-radius:6px;">{{ subcat.posts_count }}</span>
                     </div>
@@ -469,7 +474,7 @@
     <div class="container">
         <div class="text-center mb-5" data-aos="fade-up">
             <span class="badge-custom mb-3" style="background:rgba(182,255,0,0.1);color:var(--accent-primary);border-color:rgba(182,255,0,0.2);"><i class="fas fa-paint-brush me-1"></i> Design</span>
-            <h2 class="section-title">Featured <span class="accent">Graphic Design</span></h2>
+            <h2 class="section-title">Featured <span class="accent">Graphic Designs</span></h2>
             <div class="divider divider-center" style="background:var(--accent-primary);"></div>
             <p class="section-subtitle">Visual identities, branding, and digital design work.</p>
         </div>
@@ -479,7 +484,7 @@
                 <div class="card-custom h-100 hover-lift" style="padding:0;overflow:hidden;">
                     {% if design.image %}
                     <div style="height:200px;overflow:hidden;">
-                        <img src="{{ design.image.url }}" alt="{{ design.name }}" style="width:100%;height:100%;object-fit:cover;">
+                        <img loading="lazy" decoding="async" src="{{ design.image.url }}" alt="{{ design.name }}" style="width:100%;height:100%;object-fit:cover;">
                     </div>
                     {% else %}
                     <div style="height:200px;background:linear-gradient(135deg,var(--bg-card),var(--bg-secondary));display:flex;align-items:center;justify-content:center;">
@@ -571,7 +576,7 @@
                         <p style="color:var(--text-muted);font-style:italic;margin-bottom:1.5rem;">"{{ testimonial.review }}"</p>
                         <div class="d-flex flex-wrap align-items-center gap-3">
                             {% if testimonial.image %}
-                            <img src="{{ testimonial.image.url }}" alt="{{ testimonial.client_name }}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;">
+                            <img loading="lazy" decoding="async" src="{{ testimonial.image.url }}" alt="{{ testimonial.client_name }}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;">
                             {% else %}
                             <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary));display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                                 <span style="color:var(--bg-primary);font-weight:700;">{{ testimonial.client_name.0 }}</span>
@@ -598,9 +603,9 @@
     <div class="container">
         <div class="text-center mb-5" data-aos="fade-up">
             <span class="badge-custom mb-3" style="background:rgba(182,255,0,0.1);color:var(--accent-primary);border-color:rgba(182,255,0,0.2);"><i class="fas fa-blog me-1"></i> From the Blog</span>
-            <h2 class="section-title">Featured <span class="accent">Articles</span></h2>
+            <h2 class="section-title">Featured <span class="accent">Most Useful Articles to Read</span></h2>
             <div class="divider divider-center" style="background:var(--accent-primary);"></div>
-            <p class="section-subtitle">Latest insights, tutorials, and updates from my development journey.</p>
+            <p class="section-subtitle">Discover some useful articles, Latest insights, tutorials, and updates from my development journey.</p>
         </div>
         <div class="row g-4">
             {% for post in featured_posts %}
@@ -608,7 +613,7 @@
                 <div class="card-custom h-100 hover-lift">
                     {% if post.featured_image %}
                     <div style="height:180px;border-radius:var(--radius-md);overflow:hidden;margin-bottom:1rem;">
-                        <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" style="width:100%;height:100%;object-fit:cover;">
+                        <img loading="lazy" decoding="async" src="{{ post.featured_image.url }}" alt="{{ post.title }}" style="width:100%;height:100%;object-fit:cover;">
                     </div>
                     {% else %}
                     <div style="height:180px;border-radius:var(--radius-md);background:linear-gradient(135deg,var(--bg-secondary),var(--bg-primary));display:flex;align-items:center;justify-content:center;margin-bottom:1rem;">
@@ -639,11 +644,10 @@
 <section class="section-padding">
     <div class="container">
         <div class="cta-section text-center" data-aos="fade-up">
-            <h2 class="section-title mb-3" style="font-size:2.2rem;">Let's Build Something <span class="accent">Amazing</span> Together</h2>
-            <p class="section-subtitle mx-auto">Have a project in mind? Need a custom application? Let's discuss how we can work together to bring your vision to life.</p>
+            <h2 class="section-title mb-3" style="font-size:2.2rem;">Do you need <span class="accent">Web Application Development?</span></h2>
+            <p class="section-subtitle mx-auto">Have a project in mind? Need a web application development,best ecommerce website design,cross platform mobile app development or a graphic design?Let's discuss how we can work together to bring your vision to life.</p>
             <div class="d-flex flex-wrap gap-3 justify-content-center mt-4">
                 <a href="{% url 'contact:contact' %}" class="btn btn-primary-custom btn-lg"><i class="fas fa-envelope"></i> Get In Touch</a>
-                <a href="{% url 'desktop_apps:app_list' %}" class="btn btn-outline-custom btn-lg"><i class="fas fa-download"></i> Desktop Apps</a>
             </div>
         </div>
     </div>

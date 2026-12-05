@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Testimonials - {{ block.super }}{% endblock %}
+{% block title %}Testimonials | {{ block.super }}{% endblock %}
 {% block meta_description %}Read what clients and colleagues say about working with me.{% endblock %}
 
 {% block content %}
@@ -40,7 +40,7 @@
 
                     <div class="d-flex flex-wrap align-items-center gap-3 pt-3" style="border-top:1px solid var(--border-color);">
                         {% if testimonial.image %}
-                        <img src="{{ testimonial.image.url }}" alt="{{ testimonial.client_name }}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;">
+                        <img loading="lazy" decoding="async" src="{{ testimonial.image.url }}" alt="{{ testimonial.client_name }}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;">
                         {% else %}
                         <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary));display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                             <span style="color:var(--bg-primary);font-weight:700;">{{ testimonial.client_name.0 }}</span>

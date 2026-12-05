@@ -1,6 +1,9 @@
+from django.conf import settings
+from django.urls import reverse
 from django.views.generic import ListView, DetailView
 from .models import WebProject
 from apps.portfolio.models import Technology
+from apps.core.utils import breadcrumbs_json_ld, json_ld
 
 
 class ProjectListView(ListView):
@@ -49,4 +52,32 @@ class ProjectDetailView(DetailView):
         context['related_projects'] = WebProject.objects.filter(
             status='completed'
         ).exclude(pk=self.object.pk).prefetch_related('technologies')[:3]
+
+        base_url = f"https://{settings.SITE_DOMAIN}"
+        project_url = f"{base_url}{self.object.get_absolute_url()}"
+        project = {
+            '@type': 'SoftwareApplication',
+            'name': self.object.name,
+            'description': (
+                self.object.meta_description
+                or self.object.short_description
+                or self.object.description
+            )[:300],
+            'url': project_url,
+            'applicationCategory': 'WebApplication',
+            'operatingSystem': 'Any',
+        }
+        if self.object.image:
+            project['image'] = f"{base_url}{self.object.image.url}"
+        if self.object.live_demo_url:
+            project['sameAs'] = self.object.live_demo_url
+        context['project_json_ld'] = json_ld({
+            '@context': 'https://schema.org',
+            '@graph': [project],
+        })
+        context['breadcrumbs_json_ld'] = breadcrumbs_json_ld([
+            ('Home', f'{base_url}/'),
+            ('Web Apps', f"{base_url}{reverse('web_projects:project_list')}"),
+            (self.object.name, project_url),
+        ])
         return context

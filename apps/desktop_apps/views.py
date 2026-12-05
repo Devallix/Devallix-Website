@@ -3,7 +3,7 @@ from django.http import Http404
 from django.urls import reverse
 from django.views.generic import ListView, DetailView, TemplateView
 from django.shortcuts import get_object_or_404, redirect
-from apps.core.utils import get_client_ip, json_ld
+from apps.core.utils import breadcrumbs_json_ld, get_client_ip, json_ld
 from .models import DesktopApplication, ApplicationCategory, ApplicationVersion
 
 # Applications that have a dedicated privacy policy page, mapped to templates.
@@ -98,6 +98,18 @@ class AppDetailView(DetailView):
             '@context': 'https://schema.org',
             '@graph': [software],
         })
+
+        breadcrumb_items = [
+            ('Home', f'{base_url}/'),
+            ('Desktop Apps', f"{base_url}{reverse('desktop_apps:app_list')}"),
+        ]
+        if self.object.category:
+            breadcrumb_items.append((
+                self.object.category.name,
+                f'{base_url}{self.object.category.get_absolute_url()}',
+            ))
+        breadcrumb_items.append((self.object.name, app_url))
+        context['breadcrumbs_json_ld'] = breadcrumbs_json_ld(breadcrumb_items)
         return context
 
 

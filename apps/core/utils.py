@@ -12,6 +12,23 @@ def json_ld(value):
     )
 
 
+def breadcrumbs_json_ld(items):
+    """Build a schema.org BreadcrumbList from ``(name, absolute_url)`` pairs."""
+    elements = [
+        {
+            '@type': 'ListItem',
+            'position': position,
+            'name': name,
+            'item': url,
+        }
+        for position, (name, url) in enumerate(items, start=1)
+    ]
+    return json_ld({
+        '@context': 'https://schema.org',
+        '@graph': [{'@type': 'BreadcrumbList', 'itemListElement': elements}],
+    })
+
+
 def get_client_ip(request):
     """Return the visitor's IP address as a string, or None.
 

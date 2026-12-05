@@ -166,7 +166,7 @@ class SeoMarkupTests(TestCase):
         response = self.client.get(post.get_absolute_url())
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, '<title>Django Deployment Guide - Blog')
+        self.assertContains(response, '<title>Django Deployment Guide | DevPortfolio</title>')
         self.assertContains(response, '<meta name="description" content="Learn how to deploy Django efficiently.">')
         self.assertContains(response, '"@type": "BlogPosting"')
         self.assertContains(response, '"description": "Learn how to deploy Django efficiently."')

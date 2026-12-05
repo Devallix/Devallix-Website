@@ -1,7 +1,25 @@
 {% extends 'base.html' %}
+{% load content_extras %}
 
-{% block title %}{{ design.name }} - Graphic Design - {{ block.super }}{% endblock %}
-{% block meta_description %}{{ design.meta_description|default:design.short_description }}{% endblock %}
+{% block title %}{{ design.name }} | {{ design.get_category_display }} | {{ block.super }}{% endblock %}
+{% block meta_description %}{% if design.meta_description %}{{ design.name }} — {{ design.meta_description|truncatechars:130 }}{% else %}{{ design.short_description|truncatechars:160 }}{% endif %}{% endblock %}
+{% block og_title %}{{ design.name }} | {{ design.get_category_display }}{% endblock %}
+{% block og_description %}{% if design.meta_description %}{{ design.name }} — {{ design.meta_description|truncatechars:180 }}{% else %}{{ design.short_description|truncatechars:200 }}{% endif %}{% endblock %}
+{% block twitter_title %}{{ design.name }} | {{ design.get_category_display }}{% endblock %}
+{% block twitter_description %}{% if design.meta_description %}{{ design.name }} — {{ design.meta_description|truncatechars:180 }}{% else %}{{ design.short_description|truncatechars:200 }}{% endif %}{% endblock %}
+{% block og_image %}
+{% if design.image %}
+<meta property="og:image" content="{{ base_url }}{{ design.image.url }}">
+<meta property="og:image:alt" content="{{ design.name }}">
+<meta name="twitter:image" content="{{ base_url }}{{ design.image.url }}">
+{% else %}
+{{ block.super }}
+{% endif %}
+{% endblock %}
+{% block structured_data %}
+{{ block.super }}
+<script type="application/ld+json">{{ design_json_ld|safe }}</script>
+{% endblock %}
 
 {% block content %}
 <div class="page-header" style="padding-bottom:40px;">
@@ -41,13 +59,13 @@
             <div class="col-lg-8">
                 {% if design.image %}
                 <div class="mb-4" data-aos="fade-up">
-                    <img src="{{ design.image.url }}" alt="{{ design.name }}" style="width:100%;border-radius:var(--radius-lg);object-fit:cover;max-height:560px;">
+                    <img src="{{ design.image.url }}" alt="{{ design.name }}" width="1200" height="560" fetchpriority="high" decoding="async" style="width:100%;border-radius:var(--radius-lg);object-fit:cover;max-height:560px;">
                 </div>
                 {% endif %}
 
                 <div class="mb-5" data-aos="fade-up">
                     <h4 class="fw-bold mb-3"><i class="fas fa-info-circle me-2" style="color:var(--accent-primary);"></i>About This Project</h4>
-                    <div style="color:var(--text-muted);line-height:1.8;">{{ design.description|linebreaksbr }}</div>
+                    <div class="article-content" style="color:var(--text-muted);line-height:1.8;">{{ design.description|markdownify }}</div>
                 </div>
             </div>
 
@@ -111,7 +129,7 @@
                     <div class="card-custom h-100 hover-lift" style="padding:0;overflow:hidden;">
                         {% if related.image %}
                         <div style="height:180px;overflow:hidden;">
-                            <img src="{{ related.image.url }}" alt="{{ related.name }}" style="width:100%;height:100%;object-fit:cover;">
+                            <img loading="lazy" decoding="async" src="{{ related.image.url }}" alt="{{ related.name }}" style="width:100%;height:100%;object-fit:cover;">
                         </div>
                         {% else %}
                         <div style="height:180px;background:linear-gradient(135deg,var(--bg-card),var(--bg-secondary));display:flex;align-items:center;justify-content:center;">

@@ -2,10 +2,12 @@ from django.conf import settings
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
-from apps.blog.models import BlogPost, BlogSubCategory
+from apps.blog.models import BlogCategory, BlogPost, BlogSubCategory
+from apps.core.models import SiteSettings
 from apps.desktop_apps.models import DesktopApplication
 from apps.mobile_apps.models import MobileApp
 from apps.web_projects.models import WebProject
+from apps.graphic_design.models import GraphicDesignProject
 
 
 class CanonicalDomainSitemap(Sitemap):
@@ -45,7 +47,8 @@ class StaticViewSitemap(CanonicalDomainSitemap):
         return reverse(item)
 
     def lastmod(self, item):
-        return None
+        settings_obj = SiteSettings.load()
+        return settings_obj.updated_at if settings_obj else None
 
 
 class BlogPostSitemap(CanonicalDomainSitemap):
@@ -59,14 +62,38 @@ class BlogPostSitemap(CanonicalDomainSitemap):
         return obj.updated_at
 
 
+class BlogCategorySitemap(CanonicalDomainSitemap):
+    """Only categories that actually contain published articles."""
+
+    changefreq = 'weekly'
+    priority = 0.5
+
+    def items(self):
+        return (
+            BlogCategory.objects.filter(
+                posts__status='published', is_useful_websites_directory=False
+            )
+            .distinct()
+            .order_by('name')
+        )
+
+    def location(self, item):
+        return reverse('blog:category_detail', kwargs={'slug': item.slug})
+
+    def lastmod(self, obj):
+        return None
+
+
 class DirectorySubCategorySitemap(CanonicalDomainSitemap):
     changefreq = 'weekly'
     priority = 0.6
 
     def items(self):
         return BlogSubCategory.objects.filter(
-            is_active=True, category__is_useful_websites_directory=True
-        ).select_related('category').order_by('display_order', 'name')
+            is_active=True,
+            category__is_useful_websites_directory=True,
+            posts__status='published',
+        ).select_related('category').order_by('display_order', 'name').distinct()
 
     def location(self, item):
         return reverse('blog:useful_website_directory_subcategory', kwargs={'slug': item.slug})
@@ -80,7 +107,7 @@ class WebProjectSitemap(CanonicalDomainSitemap):
     priority = 0.6
 
     def items(self):
-        return WebProject.objects.exclude(status='archived')
+        return WebProject.objects.filter(status='completed')
 
     def lastmod(self, obj):
         return obj.updated_at
@@ -113,7 +140,7 @@ class GraphicDesignSitemap(CanonicalDomainSitemap):
     priority = 0.6
 
     def items(self):
-        return []
+        return GraphicDesignProject.objects.filter(published=True)
 
     def lastmod(self, obj):
         return obj.updated_at
@@ -122,6 +149,7 @@ class GraphicDesignSitemap(CanonicalDomainSitemap):
 sitemaps = {
     'static': StaticViewSitemap,
     'blog': BlogPostSitemap,
+    'blog-categories': BlogCategorySitemap,
     'directory-subcategories': DirectorySubCategorySitemap,
     'web-projects': WebProjectSitemap,
     'desktop-apps': DesktopApplicationSitemap,

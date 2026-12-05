@@ -1,6 +1,9 @@
 {% extends 'base.html' %}
 {% load humanize %}
-{% block title %}Blog - {{ block.super }}{% endblock %}
+{% block title %}Blog | {{ block.super }}{% endblock %}
+{% block meta_description %}Practical articles on AI, software development, useful websites, productivity tools and digital skills, written by full-stack developer Devallix.{% endblock %}
+{% block og_title %}Devallix Blog | AI, Software & Useful Websites{% endblock %}
+{% block og_description %}Practical articles on AI, software development, useful websites, productivity tools and digital skills, written by full-stack developer Devallix.{% endblock %}
 {% block content %}
 <div class="page-header">
     <div class="container">
@@ -25,7 +28,7 @@
                         <div class="card-custom h-100 hover-lift">
                             {% if post.featured_image %}
                             <div style="height:200px;border-radius:var(--radius-md);overflow:hidden;margin-bottom:1rem;">
-                                <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" style="width:100%;height:100%;object-fit:cover;">
+                                <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;">
                             </div>
                             {% else %}
                             <div style="height:200px;border-radius:var(--radius-md);background:linear-gradient(135deg,var(--bg-secondary),var(--bg-primary));display:flex;align-items:center;justify-content:center;margin-bottom:1rem;">

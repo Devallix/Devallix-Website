@@ -6,5 +6,6 @@ django-crispy-forms>=2.1
 crispy-bootstrap5>=2024.10
 python-decouple>=3.8
 django-cors-headers>=4.3
+markdown>=3.7
 gunicorn>=22.0.0
 whitenoise>=6.6.0

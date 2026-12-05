@@ -1,9 +1,27 @@
 {% extends 'base.html' %}
 {% load humanize %}
+{% load content_extras %}
 
-{% block title %}{{ project.name }} - Web Apps - {{ block.super }}{% endblock %}
-{% block meta_description %}{{ project.meta_description|default:project.short_description }}{% endblock %}
+{% block title %}{{ project.name }} | {{ block.super }}{% endblock %}
+{% block meta_description %}{{ project.meta_description|default:project.short_description|truncatechars:160 }}{% endblock %}
 {% block meta_keywords %}{% for tech in project.technologies.all %}{{ tech.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endblock %}
+{% block og_title %}{{ project.name }}{% endblock %}
+{% block og_description %}{{ project.meta_description|default:project.short_description|truncatechars:200 }}{% endblock %}
+{% block twitter_title %}{{ project.name }}{% endblock %}
+{% block twitter_description %}{{ project.meta_description|default:project.short_description|truncatechars:200 }}{% endblock %}
+{% block og_image %}
+{% if project.image %}
+<meta property="og:image" content="{{ base_url }}{{ project.image.url }}">
+<meta property="og:image:alt" content="{{ project.name }}">
+<meta name="twitter:image" content="{{ base_url }}{{ project.image.url }}">
+{% else %}
+{{ block.super }}
+{% endif %}
+{% endblock %}
+{% block structured_data %}
+{{ block.super }}
+<script type="application/ld+json">{{ project_json_ld|safe }}</script>
+{% endblock %}
 
 {% block content %}
 <div class="page-header" style="padding-bottom:40px;">
@@ -50,7 +68,7 @@
             <div class="col-lg-8">
                 {% if project.image %}
                 <div class="mb-4" data-aos="fade-up">
-                    <img src="{{ project.image.url }}" alt="{{ project.name }}" style="width:250px;height:250px;max-width:100%;border-radius:var(--radius-lg);object-fit:contain;">
+                    <img src="{{ project.image.url }}" alt="{{ project.name }}" width="250" height="250" fetchpriority="high" decoding="async" style="width:250px;height:250px;max-width:100%;border-radius:var(--radius-lg);object-fit:contain;">
                 </div>
                 {% endif %}
 
@@ -61,7 +79,7 @@
                         <div class="swiper-wrapper">
                             {% for img in project_images %}
                             <div class="swiper-slide">
-                                <img src="{{ img.image.url }}" alt="{{ img.caption|default:project.name }}" style="width:100%;border-radius:var(--radius-md);object-fit:cover;height:320px;">
+                                <img src="{{ img.image.url }}" alt="{{ img.caption|default:project.name }}" width="800" height="320" loading="lazy" decoding="async" style="width:100%;border-radius:var(--radius-md);object-fit:cover;height:320px;">
                                 {% if img.caption %}
                                 <p class="text-center mt-2" style="color:var(--text-dim);font-size:0.85rem;">{{ img.caption }}</p>
                                 {% endif %}
@@ -75,7 +93,7 @@
 
                 <div class="mb-5" data-aos="fade-up">
                     <h4 class="fw-bold mb-3"><i class="fas fa-info-circle me-2" style="color:var(--accent-primary);"></i>About This Project</h4>
-                    <div style="color:var(--text-muted);line-height:1.8;">{{ project.description|linebreaksbr }}</div>
+                    <div class="article-content" style="color:var(--text-muted);line-height:1.8;">{{ project.description|markdownify }}</div>
                 </div>
 
                 {% if project.technologies.all %}
@@ -165,7 +183,7 @@
                     <div class="card-custom h-100 hover-lift" style="padding:0;overflow:hidden;">
                         {% if related.image %}
                         <div style="height:160px;overflow:hidden;">
-                            <img src="{{ related.image.url }}" alt="{{ related.name }}" style="width:100%;height:100%;object-fit:cover;">
+                            <img loading="lazy" decoding="async" src="{{ related.image.url }}" alt="{{ related.name }}" style="width:100%;height:100%;object-fit:cover;">
                         </div>
                         {% else %}
                         <div style="height:160px;background:linear-gradient(135deg,var(--bg-card),var(--bg-secondary));display:flex;align-items:center;justify-content:center;">

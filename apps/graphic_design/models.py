@@ -48,9 +48,9 @@ class GraphicDesignProject(models.Model):
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):
-        if self.project_url:
-            return self.project_url
-        return reverse('graphic_design:design_list')
+        return reverse(
+            'graphic_design:design_detail', kwargs={'slug': self.slug}
+        )
 
     @property
     def tools_list(self):

@@ -1,4 +1,7 @@
+from django.conf import settings
+from django.urls import reverse
 from django.views.generic import ListView, DetailView
+from apps.core.utils import breadcrumbs_json_ld, json_ld
 from .models import MobileApp
 
 
@@ -46,4 +49,34 @@ class MobileAppDetailView(DetailView):
         context['related_apps'] = MobileApp.objects.filter(
             status='completed'
         ).exclude(pk=self.object.pk).prefetch_related('technologies')[:3]
+
+        base_url = f"https://{settings.SITE_DOMAIN}"
+        app_url = f"{base_url}{self.object.get_absolute_url()}"
+        software = {
+            '@type': 'SoftwareApplication',
+            'name': self.object.name,
+            'description': (
+                self.object.meta_description
+                or self.object.short_description
+                or self.object.description
+            )[:300],
+            'url': app_url,
+            'applicationCategory': 'MobileApplication',
+            'operatingSystem': self.object.get_platform_display(),
+            'softwareVersion': self.object.version,
+        }
+        download_url = self.object.play_store_url or self.object.app_store_url
+        if download_url:
+            software['downloadUrl'] = download_url
+        if self.object.logo:
+            software['image'] = f"{base_url}{self.object.logo.url}"
+        context['app_json_ld'] = json_ld({
+            '@context': 'https://schema.org',
+            '@graph': [software],
+        })
+        context['breadcrumbs_json_ld'] = breadcrumbs_json_ld([
+            ('Home', f'{base_url}/'),
+            ('Mobile Apps', f"{base_url}{reverse('mobile_apps:app_list')}"),
+            (self.object.name, app_url),
+        ])
         return context

@@ -1,5 +1,12 @@
 {% extends 'base.html' %}
-{% block title %}About - {{ block.super }}{% endblock %}
+{% block title %}About | {{ block.super }}{% endblock %}
+{% block meta_description %}Meet Devallix, a full-stack software developer and graphic designer with 2+ years of experience building desktop, web and mobile applications.{% endblock %}
+{% block og_title %}About Devallix | Full-Stack Developer & Designer{% endblock %}
+{% block og_description %}Meet Devallix, a full-stack software developer and graphic designer with 2+ years of experience building desktop, web and mobile applications.{% endblock %}
+{% block structured_data %}
+{{ block.super }}
+<script type="application/ld+json">{{ person_json_ld|safe }}</script>
+{% endblock %}
 {% block content %}
 <div class="page-header">
     <div class="container">
@@ -21,7 +28,7 @@
                 <div style="position:relative;">
                     <div style="border-radius:var(--radius-xl);overflow:hidden;border:1px solid var(--border-color);">
                         {% if site_settings.about_image %}
-                        <img src="{{ site_settings.about_image.url }}" alt="About Me" style="width:100%;height:auto;">
+                        <img loading="lazy" decoding="async" src="{{ site_settings.about_image.url }}" alt="About Me" style="width:100%;height:auto;">
                         {% else %}
                         <div style="height:400px;background:linear-gradient(135deg,var(--bg-card),var(--bg-secondary));display:flex;align-items:center;justify-content:center;">
                             <div class="text-center">
@@ -40,7 +47,7 @@
             </div>
             <div class="col-lg-6 about-who-i-am" data-aos="fade-left">
                 <span class="badge-custom mb-3">Who I Am</span>
-                <h2 class="section-title mb-4" style="font-size:2rem;">Passionate <span class="accent">Developer</span> & Creator</h2>
+                <h2 class="section-title mb-4" style="font-size:2rem;">Passionate Software<span class="accent">Developer</span> & Graphic Designer</h2>
                 <p style="color:var(--text-muted);margin-bottom:1.5rem;">
                     I am a versatile <strong style="color:var(--text-white);">Full-Stack Software Developer &amp; Graphic Designer</strong> with over 2 years of professional experience turning complex ideas into high-performing, scalable digital solutions. Passionate about computer programming and clean code, I specialize in bridging the gap between robust functionality and compelling visual design.
                 </p>
@@ -62,7 +69,7 @@
                 </ul>
 
                 <p style="color:var(--text-muted);margin-bottom:2rem;">
-                    Whether you need a secure desktop application, a dynamic web platform, a responsive mobile app, or eye-catching graphic design, I deliver end-to-end solutions tailored to your business goals. Let&rsquo;s collaborate and bring your digital vision to life!
+                    Whether you need a cross platform desktop application development, a web application development,ecommerce website design,a responsive website desgin,mobile app development or eye-catching graphic design, I deliver end-to-end solutions tailored to your business goals. Let&rsquo;s collaborate and bring your digital vision to life!
                 </p>
 
                 <div class="row g-3 mb-4">

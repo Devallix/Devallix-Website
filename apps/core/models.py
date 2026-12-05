@@ -38,6 +38,16 @@ class SiteSettings(models.Model):
     def __str__(self):
         return self.site_name
 
+    @property
+    def short_name(self):
+        """Return the brand name without any SEO title suffix.
+
+        ``site_name`` has historically held a full SEO title such as
+        "Devallix | Web Design Full Stack Developer ...". Page titles and
+        schema should use the short brand instead.
+        """
+        return (self.site_name or 'Devallix').split('|')[0].strip() or 'Devallix'
+
     def save(self, *args, **kwargs):
         if not self.pk and SiteSettings.objects.exists():
             raise ValueError('There can be only one SiteSettings instance')

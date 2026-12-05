@@ -1,14 +1,24 @@
 {% extends 'base.html' %}
 {% load humanize %}
-{% block title %}{{ post.meta_title|default:post.title }} - Blog - {{ block.super }}{% endblock %}
-{% block meta_description %}{{ post.meta_description|default:post.excerpt }}{% endblock %}
+{% load content_extras %}
+{% block title %}{{ post.meta_title|seo_title:post.title }} | {{ block.super }}{% endblock %}
+{% block meta_description %}{{ post.meta_description|default:post.excerpt|default:post.content|striptags|truncatechars:160 }}{% endblock %}
 {% block meta_keywords %}{{ post.meta_keywords|default:site_settings.meta_keywords|default:'developer, portfolio, software, applications' }}{% endblock %}
-{% block og_title %}{{ post.meta_og_title|default:post.meta_title|default:post.title }}{% endblock %}
-{% block og_description %}{{ post.meta_og_description|default:post.meta_description|default:post.excerpt }}{% endblock %}
-{% block twitter_title %}{{ post.meta_og_title|default:post.meta_title|default:post.title }}{% endblock %}
-{% block twitter_description %}{{ post.meta_og_description|default:post.meta_description|default:post.excerpt }}{% endblock %}
+{% block og_title %}{{ post.meta_og_title|default:post.meta_title|seo_title:post.title }}{% endblock %}
+{% block og_description %}{{ post.meta_og_description|default:post.meta_description|default:post.excerpt|default:post.content|striptags|truncatechars:200 }}{% endblock %}
+{% block twitter_title %}{{ post.meta_og_title|default:post.meta_title|seo_title:post.title }}{% endblock %}
+{% block twitter_description %}{{ post.meta_og_description|default:post.meta_description|default:post.excerpt|default:post.content|striptags|truncatechars:200 }}{% endblock %}
 {% block og_type %}article{% endblock %}
 {% block og_url %}{{ canonical_url }}{% endblock %}
+{% block og_image %}
+{% if post.featured_image %}
+<meta property="og:image" content="{{ base_url }}{{ post.featured_image.url }}">
+<meta property="og:image:alt" content="{{ post.title }}">
+<meta name="twitter:image" content="{{ base_url }}{{ post.featured_image.url }}">
+{% else %}
+{{ block.super }}
+{% endif %}
+{% endblock %}
 {% block structured_data %}
 <script type="application/ld+json">{{ article_json_ld|safe }}</script>
 {% endblock %}
@@ -318,24 +328,33 @@
             <div class="{% if trending_articles or recent_articles %}col-lg-8{% else %}col-lg-8{% endif %}">
                 {% if post.featured_image %}
                 <div class="mb-4" data-aos="fade-up">
-                    <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" style="width:100%;border-radius:var(--radius-lg);object-fit:cover;max-height:400px;">
+                    <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" width="1200" height="630" fetchpriority="high" decoding="async" style="width:100%;border-radius:var(--radius-lg);object-fit:cover;max-height:400px;">
                 </div>
                 {% endif %}
 
                 <!-- Author Info -->
                 <div class="d-flex flex-wrap align-items-center gap-3 mb-4 pb-4" style="border-bottom:1px solid var(--border-color);" data-aos="fade-up">
-                    <div style="width:48px;height:48px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <div style="width:48px;height:48px;border-radius:50%;overflow:hidden;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        {% if post.author.avatar %}
+                        <img src="{{ post.author.avatar.url }}" alt="{{ post.author.get_full_name|default:post.author.username }}" width="48" height="48" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;">
+                        {% else %}
                         <span style="color:var(--bg-primary);font-weight:700;">{{ post.author.first_name.0|default:post.author.username.0|upper }}</span>
+                        {% endif %}
                     </div>
                     <div>
-                        <h6 class="fw-bold mb-0">{{ post.author.get_full_name|default:post.author.username }}</h6>
+                        <h6 class="fw-bold mb-0"><a href="{% url 'core:about' %}" style="color:var(--text-white);text-decoration:none;">{{ post.author.get_full_name|default:post.author.username }}</a></h6>
+                        {% if post.author.bio or post.author.profile.about %}
+                        <p class="mb-1" style="color:var(--text-muted);font-size:0.85rem;line-height:1.5;">{{ post.author.bio|default:post.author.profile.about|truncatewords:24 }}</p>
+                        {% else %}
+                        <p class="mb-1" style="color:var(--text-muted);font-size:0.85rem;line-height:1.5;">Full-stack developer and designer building high-performance web, desktop and mobile applications.</p>
+                        {% endif %}
                         <small style="color:var(--text-dim);">Published on {{ post.published_at|date:"F d, Y" }}</small>
                     </div>
                 </div>
 
                 <!-- Content -->
                 <div class="mb-5" data-aos="fade-up">
-                    <div class="article-content">{{ post.content|safe }}</div>
+                    <div class="article-content">{{ post.content|clean_article }}</div>
                 </div>
 
                 <!-- Tags -->
@@ -480,7 +499,7 @@
                             <div class="card-custom h-100 hover-lift">
                                 {% if related.featured_image %}
                                 <div style="height:120px;border-radius:var(--radius-sm);overflow:hidden;margin-bottom:1rem;">
-                                    <img src="{{ related.featured_image.url }}" alt="{{ related.title }}" style="width:100%;height:100%;object-fit:cover;">
+                                    <img src="{{ related.featured_image.url }}" alt="{{ related.title }}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;">
                                 </div>
                                 {% endif %}
                                 <h6 class="fw-bold"><a href="{{ related.get_absolute_url }}" style="color:var(--text-white);">{{ related.title|truncatewords:8 }}</a></h6>
@@ -515,7 +534,7 @@
                                 <!-- Thumbnail Link -->
                                 <a href="{{ item.get_absolute_url }}" class="sidebar-post-thumb flex-shrink-0" style="width:75px;height:75px;border-radius:8px;overflow:hidden;display:block;background:var(--bg-secondary);" title="{{ item.title }}">
                                     {% if item.featured_image %}
-                                    <img src="{{ item.featured_image.url }}" alt="{{ item.title }}" style="width:100%;height:100%;object-fit:cover;">
+                                    <img src="{{ item.featured_image.url }}" alt="{{ item.title }}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;">
                                     {% else %}
                                     <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--bg-secondary),var(--bg-primary));">
                                         <i class="fas fa-fire" style="font-size:1.2rem;color:#ff6b6b;opacity:0.4;"></i>
@@ -564,7 +583,7 @@
                                 <!-- Thumbnail Link -->
                                 <a href="{{ item.get_absolute_url }}" class="sidebar-post-thumb flex-shrink-0" style="width:75px;height:75px;border-radius:8px;overflow:hidden;display:block;background:var(--bg-secondary);" title="{{ item.title }}">
                                     {% if item.featured_image %}
-                                    <img src="{{ item.featured_image.url }}" alt="{{ item.title }}" style="width:100%;height:100%;object-fit:cover;">
+                                    <img src="{{ item.featured_image.url }}" alt="{{ item.title }}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;">
                                     {% else %}
                                     <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--bg-secondary),var(--bg-primary));">
                                         <i class="fas fa-pen-nib" style="font-size:1.2rem;color:var(--accent-primary);opacity:0.4;"></i>
