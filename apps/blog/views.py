@@ -1,12 +1,12 @@
 from django.conf import settings
 from django.views.generic import ListView, DetailView, View
 from django.shortcuts import get_object_or_404, redirect
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.contrib import messages
 from django.db.models import Count, Q
 from django.urls import reverse
 from django.utils.html import strip_tags
-from .models import BlogPost, BlogCategory, Tag, Comment, PostLike, BlogSubCategory, BlogSubCategory
+from .models import BlogPost, BlogCategory, Tag, Comment, PostLike, BlogSubCategory, BlogPostSlugRedirect
 from .forms import CommentForm
 from apps.core.models import SiteSettings
 from apps.core.utils import breadcrumbs_json_ld, get_client_ip, json_ld
@@ -143,6 +143,19 @@ class BlogPostDetailView(DetailView):
         breadcrumb_items.append((self.object.title, article_url))
         context['breadcrumbs_json_ld'] = breadcrumbs_json_ld(breadcrumb_items)
         return context
+
+    def get(self, request, *args, **kwargs):
+        slug = self.kwargs.get('slug')
+        category_slug = self.kwargs.get('category_slug')
+        qs = BlogPost.objects.filter(status='published')
+        if category_slug:
+            qs = qs.filter(category__slug=category_slug)
+        if not qs.filter(slug=slug).exists():
+            redir = BlogPostSlugRedirect.objects.select_related('post__category').filter(slug=slug).first()
+            if redir and redir.post.status == 'published':
+                return redirect(redir.post.get_absolute_url(), permanent=True)
+            raise Http404("No BlogPost matches the given query.")
+        return super().get(request, *args, **kwargs)
 
     def get_object(self, queryset=None):
         queryset = queryset or self.get_queryset()

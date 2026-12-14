@@ -129,27 +129,45 @@ class BlogPost(models.Model):
         """Force the slug to match the current title (used for bulk resyncs)."""
         self.slug = slugify(self.title) or 'post'
 
+    def _record_slug_redirect(self, old_slug):
+        if not old_slug or old_slug == self.slug:
+            return
+        BlogPostSlugRedirect.objects.update_or_create(
+            slug=old_slug,
+            defaults={'post': self},
+        )
+        # If the new slug was previously an old URL for another post, remove that stale mapping.
+        BlogPostSlugRedirect.objects.filter(slug=self.slug).exclude(post=self).delete()
+
     def save(self, *args, **kwargs):
         sync_slug = kwargs.pop('sync_slug', False)
+        old_slug = None
         if self.pk:
             old = type(self).objects.filter(pk=self.pk).values('title', 'slug').first()
-            if sync_slug:
-                self.sync_slug_from_title()
-            elif old and old['title'] != self.title and old['slug'] == self.slug:
-                old_auto_slug = slugify(old['title']) or 'post'
-                # Auto-update only when the existing slug was derived from the old title.
-                # This keeps the URL in sync for normal edits without clobbering custom slugs.
-                if old['slug'] == old_auto_slug or old['slug'].startswith(old_auto_slug + '-'):
-                    self.slug = slugify(self.title) or 'post'
+            if old:
+                old_slug = old['slug']
+                if sync_slug:
+                    self.sync_slug_from_title()
+                elif old['title'] != self.title and old['slug'] == self.slug:
+                    old_auto_slug = slugify(old['title']) or 'post'
+                    # Auto-update only when the existing slug was derived from the old title.
+                    # This keeps the URL in sync for normal edits without clobbering custom slugs.
+                    if old['slug'] == old_auto_slug or old['slug'].startswith(old_auto_slug + '-'):
+                        self.slug = slugify(self.title) or 'post'
         if not self.slug:
             self.slug = slugify(self.title) or 'post'
 
         base_slug = self.slug
         counter = 1
-        while type(self).objects.filter(slug=self.slug).exclude(pk=self.pk).exists():
+        while (
+            type(self).objects.filter(slug=self.slug).exclude(pk=self.pk).exists()
+            or BlogPostSlugRedirect.objects.filter(slug=self.slug).exclude(post_id=self.pk).exists()
+        ):
             self.slug = f"{base_slug}-{counter}"
             counter += 1
         super().save(*args, **kwargs)
+        if old_slug and old_slug != self.slug:
+            self._record_slug_redirect(old_slug)
 
     def get_absolute_url(self):
         if self.category:
@@ -173,6 +191,24 @@ class BlogPost(models.Model):
         if session_key:
             return self.likes.filter(session_key=session_key).exists()
         return False
+
+
+class BlogPostSlugRedirect(models.Model):
+    """Stores old blog post slugs so changed URLs 301-redirect to the current post."""
+
+    post = models.ForeignKey(BlogPost, on_delete=models.CASCADE, related_name='slug_redirects')
+    slug = models.SlugField(max_length=300, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Blog Post Slug Redirect'
+        verbose_name_plural = 'Blog Post Slug Redirects'
+        indexes = [
+            models.Index(fields=['slug'], name='blog_slugredir_slug_idx'),
+        ]
+
+    def __str__(self):
+        return f"{self.slug} -> {self.post.slug}"
 
 
 class Comment(models.Model):
