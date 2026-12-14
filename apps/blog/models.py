@@ -125,9 +125,30 @@ class BlogPost(models.Model):
     def __str__(self):
         return self.title
 
+    def sync_slug_from_title(self):
+        """Force the slug to match the current title (used for bulk resyncs)."""
+        self.slug = slugify(self.title) or 'post'
+
     def save(self, *args, **kwargs):
+        sync_slug = kwargs.pop('sync_slug', False)
+        if self.pk:
+            old = type(self).objects.filter(pk=self.pk).values('title', 'slug').first()
+            if sync_slug:
+                self.sync_slug_from_title()
+            elif old and old['title'] != self.title and old['slug'] == self.slug:
+                old_auto_slug = slugify(old['title']) or 'post'
+                # Auto-update only when the existing slug was derived from the old title.
+                # This keeps the URL in sync for normal edits without clobbering custom slugs.
+                if old['slug'] == old_auto_slug or old['slug'].startswith(old_auto_slug + '-'):
+                    self.slug = slugify(self.title) or 'post'
         if not self.slug:
-            self.slug = slugify(self.title)
+            self.slug = slugify(self.title) or 'post'
+
+        base_slug = self.slug
+        counter = 1
+        while type(self).objects.filter(slug=self.slug).exclude(pk=self.pk).exists():
+            self.slug = f"{base_slug}-{counter}"
+            counter += 1
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):

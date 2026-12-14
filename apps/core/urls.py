@@ -13,7 +13,7 @@ urlpatterns = [
     path('media/<path:path>', views.media_file, name='media_file'),
     path(
         'sitemap.xml',
-        cache_page(60 * 60)(sitemap),
+        cache_page(60 * 5)(sitemap),
         {'sitemaps': sitemaps},
         name='sitemap',
     ),

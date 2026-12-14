@@ -34,11 +34,22 @@ class PostLikeAdmin(admin.ModelAdmin):
 
 @admin.register(BlogPost)
 class BlogPostAdmin(admin.ModelAdmin):
-    list_display = ('title', 'category', 'author', 'status', 'published_at')
+    list_display = ('title', 'slug', 'category', 'author', 'status', 'published_at')
     list_filter = ('status', 'featured', 'is_recent', 'is_trending', 'category')
     search_fields = ('title', 'content')
     prepopulated_fields = {'slug': ('title',)}
     inlines = [CommentInline]
+    actions = ['sync_slugs_from_titles']
+
+    @admin.action(description="Sync URL slugs from titles (updates sitemap URLs)")
+    def sync_slugs_from_titles(self, request, queryset):
+        updated = 0
+        for post in queryset:
+            old_slug = post.slug
+            post.save(sync_slug=True)
+            if post.slug != old_slug:
+                updated += 1
+        self.message_user(request, f"Synced slugs for {updated} post(s).")
 
 
 @admin.register(BlogCategory)
