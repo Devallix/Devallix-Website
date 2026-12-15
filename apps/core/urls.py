@@ -10,6 +10,10 @@ urlpatterns = [
     path('favicon.ico', views.favicon, name='favicon'),
     path('robots.txt', views.robots_txt, name='robots_txt'),
     path('llms.txt', views.llms_txt, name='llms_txt'),
+    path('.well-known/api-catalog', views.api_catalog, name='api_catalog'),
+    path('openapi.json', views.openapi_spec, name='openapi_spec'),
+    path('api/docs/', views.api_docs, name='api_docs'),
+    path('api/health/', views.api_health, name='api_health'),
     path('media/<path:path>', views.media_file, name='media_file'),
     path(
         'sitemap.xml',

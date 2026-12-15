@@ -4,8 +4,9 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.staticfiles import finders
 from django.db.models import Count
-from django.http import FileResponse, Http404, HttpResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.cache import cache_control
 from django.views.static import serve as static_serve
 from django.views.generic import TemplateView
@@ -62,7 +63,11 @@ def favicon(request):
     raise Http404('Favicon not found')
 
 
-ROBOTS_TXT = """User-agent: Googlebot
+ROBOTS_TXT = """# Content Signals: declare AI usage preferences
+# https://contentsignals.org/
+Content-Signal: ai-train=no, search=yes, ai-input=no
+
+User-agent: Googlebot
 Disallow:
 
 User-agent: Googlebot-Image
@@ -153,6 +158,7 @@ User-agent: archive.org_bot
 Disallow:
 
 User-agent: *
+Content-Signal: ai-train=no, search=yes, ai-input=no
 Disallow: /accounts/
 Disallow: /dashboard/
 Disallow: /admin/
@@ -366,3 +372,166 @@ class PrivacyPolicyView(TemplateView):
 
 class TermsView(TemplateView):
     template_name = 'core/terms.html'
+
+
+def _site_base_url(request):
+    domain = getattr(settings, 'SITE_DOMAIN', request.get_host())
+    return f'https://{domain}'
+
+
+@cache_control(public=True, max_age=60 * 60)
+def api_catalog(request):
+    """Publish an RFC 9727 API catalog for automated discovery."""
+    base = _site_base_url(request)
+    catalog = {
+        "linkset": [
+            {
+                "anchor": f"{base}/",
+                "service-desc": [
+                    {
+                        "href": f"{base}/openapi.json",
+                        "type": "application/json",
+                        "title": "Devallix public site OpenAPI description",
+                    }
+                ],
+                "service-doc": [
+                    {
+                        "href": f"{base}/api/docs/",
+                        "type": "text/html",
+                        "title": "Devallix API documentation",
+                    }
+                ],
+                "status": [
+                    {
+                        "href": f"{base}/api/health/",
+                        "type": "application/json",
+                        "title": "Devallix site health",
+                    }
+                ],
+            }
+        ]
+    }
+    return JsonResponse(catalog, content_type='application/linkset+json')
+
+
+@cache_control(public=True, max_age=60 * 60)
+def openapi_spec(request):
+    """Minimal OpenAPI description for the site's public machine-readable endpoints."""
+    base = _site_base_url(request)
+    spec = {
+        "openapi": "3.1.0",
+        "info": {
+            "title": "Devallix Public Site API",
+            "version": "1.0.0",
+            "description": (
+                "Public, read-only endpoints for discovering Devallix content and site metadata. "
+                "The main site content is available as HTML pages and also as markdown when requested "
+                "with Accept: text/markdown."
+            ),
+            "contact": {
+                "name": "Devallix",
+                "url": f"{base}/contact/",
+            },
+        },
+        "servers": [{"url": base}],
+        "paths": {
+            "/": {
+                "get": {
+                    "summary": "Home page",
+                    "description": "Returns the homepage. Supports Markdown for Agents via Accept: text/markdown.",
+                    "responses": {"200": {"description": "Homepage HTML or markdown"}},
+                }
+            },
+            "/.well-known/api-catalog": {
+                "get": {
+                    "summary": "API catalog (RFC 9727)",
+                    "responses": {"200": {"description": "Linkset JSON catalog"}},
+                }
+            },
+            "/openapi.json": {
+                "get": {
+                    "summary": "OpenAPI description",
+                    "responses": {"200": {"description": "OpenAPI JSON document"}},
+                }
+            },
+            "/api/health/": {
+                "get": {
+                    "summary": "Health check",
+                    "responses": {"200": {"description": "Service health status"}},
+                }
+            },
+            "/llms.txt": {
+                "get": {
+                    "summary": "LLM site summary",
+                    "responses": {"200": {"description": "Plain-text site index for AI assistants"}},
+                }
+            },
+            "/sitemap.xml": {
+                "get": {
+                    "summary": "XML sitemap",
+                    "responses": {"200": {"description": "Sitemap XML"}},
+                }
+            },
+        },
+    }
+    return JsonResponse(spec, content_type='application/json')
+
+
+@cache_control(public=True, max_age=60 * 60)
+def api_docs(request):
+    """Simple human-readable API documentation page."""
+    base = _site_base_url(request)
+    html = f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Devallix API Docs</title>
+  <style>
+    body {{ font-family: system-ui, -apple-system, sans-serif; max-width: 860px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #1a1a1a; }}
+    code, pre {{ background: #f5f5f5; padding: 2px 6px; border-radius: 4px; }}
+    pre {{ padding: 14px; overflow-x: auto; }}
+    a {{ color: #0b63ce; }}
+    h1,h2 {{ line-height: 1.2; }}
+    .endpoint {{ margin: 18px 0; padding: 14px; border: 1px solid #e5e5e5; border-radius: 8px; }}
+    .method {{ display:inline-block; font-weight:700; margin-right:8px; }}
+  </style>
+</head>
+<body>
+  <h1>Devallix Public Site API</h1>
+  <p>Public, read-only endpoints for discovering Devallix content and site metadata.
+  The main site pages also support <strong>Markdown for Agents</strong>: send
+  <code>Accept: text/markdown</code> to receive a markdown representation.</p>
+
+  <h2>Discovery</h2>
+  <div class="endpoint"><span class="method">GET</span> <code><a href="{base}/.well-known/api-catalog">{base}/.well-known/api-catalog</a></code><br>
+  RFC 9727 API catalog (<code>application/linkset+json</code>).</div>
+  <div class="endpoint"><span class="method">GET</span> <code><a href="{base}/openapi.json">{base}/openapi.json</a></code><br>
+  OpenAPI 3.1 description of public endpoints.</div>
+  <div class="endpoint"><span class="method">GET</span> <code><a href="{base}/api/health/">{base}/api/health/</a></code><br>
+  Health/status endpoint.</div>
+
+  <h2>Site resources</h2>
+  <div class="endpoint"><span class="method">GET</span> <code><a href="{base}/llms.txt">{base}/llms.txt</a></code><br>
+  Plain-text site index for AI assistants.</div>
+  <div class="endpoint"><span class="method">GET</span> <code><a href="{base}/sitemap.xml">{base}/sitemap.xml</a></code><br>
+  XML sitemap.</div>
+  <div class="endpoint"><span class="method">GET</span> <code><a href="{base}/robots.txt">{base}/robots.txt</a></code><br>
+  Robots policy with Content Signals.</div>
+
+  <h2>Markdown negotiation</h2>
+  <p>Example:</p>
+  <pre>curl -H "Accept: text/markdown" {base}/</pre>
+</body>
+</html>"""
+    return HttpResponse(html, content_type='text/html; charset=utf-8')
+
+
+@cache_control(public=True, max_age=60)
+def api_health(request):
+    """Simple health endpoint for discovery/catalog status links."""
+    return JsonResponse({
+        "status": "ok",
+        "service": "devallix-site",
+        "time": timezone.now().isoformat(),
+    })

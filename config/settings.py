@@ -47,6 +47,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'apps.core.middleware.LinkHeaderMiddleware',
+    'apps.core.middleware.MarkdownNegotiationMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
