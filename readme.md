@@ -7,6 +7,38 @@ piece of content.
 
 - **Repository:** https://github.com/Devallix/Devallix-Website
 - **Implementation plan:** [plan.md](plan.md)
+- **LIVE WEBSITE:** https://devallix.com
+- **GITHUB:** https://github.com/Devallix
+
+- **Software Products- Microsoft Store**
+  - MagnetoClip App: https://apps.microsoft.com/store/detail/9NNL6DNFBSJC?cid=DevShareMCLPCS
+  - MagnetoClip Website: https://magnetoclip.devallix.com
+
+  - PCInspector App: https://apps.microsoft.com/store/detail/9N0R6FD693R2?cid=DevShareMCLPCS
+  - PCInspector Website: https://www.devallix.com/desktop-apps/pc-inspector/
+  
+  - SecureVault App: https://www.devallix.com/desktop-apps/securevault-pro/download/
+  - SecureVault Website: https://www.devallix.com/desktop-apps/securevault-pro/
+  
+  - Rescuer App: https://www.devallix.com/desktop-apps/rescuer/download/
+  - Rescuer Website: https://www.devallix.com/desktop-apps/rescuer/
+  
+- **Custom Web Applications**
+  - Ebenezer Educational Centre web app - https://www.devallix.com/web-apps/ebenezer-educational-centre/
+  - Ebenezer Educational Centre live website: https://www.ebenezereducationalcentrejukwa.com/
+
+  - Ecommerce web app - https://www.devallix.com/web-apps/ecommerce/
+
+  - Ebenezer Educational Centre Management System: https://www.devallix.com/web-apps/ebenezer-educational-centre-school-management-system-ebsms/
+
+  - Hospital Management System: https://www.devallix.com/web-apps/django-hospital-management-system/
+
+  - MagnetoClip website app: https://www.devallix.com/web-apps/magnetoclip-website/
+  - Magnetoclip live website: https://magnetoclip.devallix.com/
+
+- **Custom Mobile Applications**
+  - Flet Weather App : https://www.devallix.com/mobile-apps/flet-weather-app/
+  
 
 ---
 
