@@ -3,6 +3,8 @@ from django.utils.text import slugify
 from django.urls import reverse
 from django.conf import settings
 
+from apps.core.seo import is_thin_content
+
 
 class BlogCategory(models.Model):
     name = models.CharField(max_length=100)
@@ -106,6 +108,10 @@ class BlogPost(models.Model):
     meta_keywords = models.TextField(blank=True)
     meta_og_title = models.CharField(max_length=200, blank=True)
     meta_og_description = models.TextField(blank=True)
+    noindex = models.BooleanField(
+        default=False,
+        help_text='Add <meta name="robots" content="noindex, follow"> and omit this page from the sitemap.',
+    )
     published_at = models.DateTimeField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -175,6 +181,17 @@ class BlogPost(models.Model):
         return reverse('blog:post_detail_plain', kwargs={'slug': self.slug})
 
     @property
+    def is_thin(self):
+        """Useful Websites entries with under 200 unique words are thin."""
+        if self.category_id and self.category.is_useful_websites_directory:
+            return is_thin_content(self.content)
+        return False
+
+    @property
+    def is_indexable(self):
+        return not self.noindex and not self.is_thin
+
+    @property
     def likes_count(self):
         return self.likes.count()
 
@@ -216,7 +233,10 @@ class Comment(models.Model):
     name = models.CharField(max_length=100)
     email = models.EmailField(blank=True, null=True)
     body = models.TextField()
-    is_approved = models.BooleanField(default=True)
+    is_approved = models.BooleanField(
+        default=False,
+        help_text='Comments are held for moderation before being shown publicly.',
+    )
     ip_address = models.GenericIPAddressField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

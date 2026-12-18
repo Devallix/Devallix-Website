@@ -4,7 +4,10 @@ import re
 
 import markdown as md
 from django import template
+from django.utils.html import escape
 from django.utils.safestring import mark_safe
+
+from apps.core.seo import robots_content
 
 register = template.Library()
 
@@ -72,3 +75,22 @@ def markdownify(text):
     text = _strip_import_artifacts(text)
     html = md.markdown(text, extensions=['extra', 'sane_lists'])
     return mark_safe(_demote_h1(html))
+
+
+@register.filter
+def robots_meta(is_indexable):
+    """Render the robots meta value for an indexable flag."""
+    return robots_content(bool(is_indexable))
+
+
+@register.filter
+def obfuscated_email(value):
+    """Hide the @ from Cloudflare's email obfuscator.
+
+    Cloudflare rewrites plain-text emails into /cdn-cgi/l/email-protection
+    links, which Google then crawls as a 404. Character entities are decoded by
+    the browser but are not matched by Cloudflare's email scanner.
+    """
+    if not value:
+        return ''
+    return mark_safe(escape(str(value)).replace('@', '&#64;').replace('.', '&#46;'))

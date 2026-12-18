@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.utils.html import strip_tags
 from .models import BlogPost, BlogCategory, Tag, Comment, PostLike, BlogSubCategory, BlogPostSlugRedirect
 from .forms import CommentForm
+from .captcha import get_captcha_question
 from apps.core.models import SiteSettings
 from apps.core.utils import breadcrumbs_json_ld, get_client_ip, json_ld
 
@@ -76,7 +77,7 @@ class BlogPostDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['comments'] = self.object.comments.filter(is_approved=True)
-        context['comment_form'] = CommentForm()
+        context['comment_form'] = CommentForm(request=self.request)
         context['has_liked'] = self.object.is_liked_by(self.request)
         context['likes_count'] = self.object.likes_count_annotation
         context['comments_count'] = self.object.comments_count_annotation
@@ -169,6 +170,11 @@ class BlogPostDetailView(DetailView):
         return obj
 
 
+def legacy_websites_category_redirect(request):
+    """301 the old /blog/category/websites/ URL to the current directory."""
+    return redirect('blog:useful_website_directory', permanent=True)
+
+
 def legacy_ai_category_redirect(request):
     """Permanently redirect the misspelled Artificial Intelligence category."""
     return redirect(
@@ -192,33 +198,26 @@ class BlogPostCommentCreateView(View):
         if category_slug:
             queryset = queryset.filter(category__slug=category_slug)
         post = get_object_or_404(queryset, slug=slug)
-        form = CommentForm(request.POST)
+        form = CommentForm(request.POST, request=request)
         is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest' or request.POST.get('is_ajax') == '1' or 'application/json' in request.headers.get('Accept', '')
 
         if form.is_valid():
             comment = form.save(commit=False)
             comment.post = post
             comment.ip_address = get_client_ip(request)
-            comment.is_approved = True
+            # Never publish unmoderated user content: it is where spam links hide.
+            comment.is_approved = False
             comment.save()
 
             if is_ajax:
                 return JsonResponse({
                     'status': 'success',
-                    'message': 'Your comment has been posted successfully!',
-                    'comment': {
-                        'id': comment.pk,
-                        'name': comment.name,
-                        'initial': comment.name[0].upper(),
-                        'body': comment.body,
-                        'created_at': comment.created_at.strftime('%b %d, %Y at %I:%M %p'),
-                        'date_short': comment.created_at.strftime('%b %d, %Y'),
-                        'time_short': comment.created_at.strftime('%I:%M %p'),
-                    },
-                    'comments_count': post.approved_comments_count
+                    'message': 'Thanks! Your comment has been submitted and is awaiting moderation.',
+                    'comments_count': post.approved_comments_count,
+                    'captcha_question': get_captcha_question(request),
                 })
 
-            messages.success(request, 'Your comment has been posted successfully!')
+            messages.success(request, 'Thanks! Your comment has been submitted and is awaiting moderation.')
             return redirect(f"{post.get_absolute_url()}#comments-section")
 
         if is_ajax:
@@ -229,7 +228,8 @@ class BlogPostCommentCreateView(View):
             return JsonResponse({
                 'status': 'error',
                 'errors': form.errors,
-                'message': error_list[0] if error_list else 'Please correct the errors in the form.'
+                'message': error_list[0] if error_list else 'Please correct the errors in the form.',
+                'captcha_question': get_captcha_question(request),
             }, status=400)
 
         messages.error(request, 'There was a problem submitting your comment. Please check the fields.')

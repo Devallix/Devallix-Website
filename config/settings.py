@@ -10,6 +10,12 @@ DEBUG = config('DEBUG', default=False, cast=bool)
 
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='www.devallix.com,devallix.com,localhost,127.0.0.1', cast=Csv())
 
+# Every public URL has exactly one indexable form: https://devallix.com/.../
+# Old www/http variants are 301-redirected to it by CanonicalHostRedirectMiddleware.
+SITE_DOMAIN = config('SITE_DOMAIN', default='devallix.com').removeprefix('www.').strip('/')
+APPEND_SLASH = True
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -39,6 +45,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'apps.core.middleware.CanonicalHostRedirectMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'corsheaders.middleware.CorsMiddleware',
@@ -138,8 +145,8 @@ LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'dashboard:dashboard_home'
 LOGOUT_REDIRECT_URL = 'core:home'
 
-# Canonical public domain used for absolute URLs in the sitemap.
-SITE_DOMAIN = config('SITE_DOMAIN', default='www.devallix.com')
+# SITE_DOMAIN is the canonical public domain (see the top of this file) and is
+# used for absolute URLs in the sitemap, structured data and canonical tags.
 
 CRISPY_ALLOWED_TEMPLATE_PACKS = 'bootstrap5'
 CRISPY_TEMPLATE_PACK = 'bootstrap5'

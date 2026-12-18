@@ -2,6 +2,8 @@ from django.db import models
 from django.utils.text import slugify
 from django.urls import reverse
 
+from apps.core.seo import is_thin_content
+
 
 class GraphicDesignProject(models.Model):
     CATEGORY_CHOICES = [
@@ -28,6 +30,10 @@ class GraphicDesignProject(models.Model):
     display_order = models.PositiveIntegerField(default=0)
     meta_title = models.CharField(max_length=200, blank=True)
     meta_description = models.TextField(blank=True)
+    noindex = models.BooleanField(
+        default=False,
+        help_text='Add <meta name="robots" content="noindex, follow"> and omit this page from the sitemap.',
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -55,3 +61,12 @@ class GraphicDesignProject(models.Model):
     @property
     def tools_list(self):
         return [t.strip() for t in self.tools.split(',') if t.strip()] if self.tools else []
+
+    @property
+    def is_thin(self):
+        """Logo/placeholder pages with a title, image and little text are thin."""
+        return is_thin_content(self.description, self.short_description)
+
+    @property
+    def is_indexable(self):
+        return not self.noindex and not self.is_thin

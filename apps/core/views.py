@@ -63,7 +63,9 @@ def favicon(request):
     raise Http404('Favicon not found')
 
 
-ROBOTS_TXT = """# Content Signals: declare AI usage preferences
+SITEMAP_URL = f'https://{settings.SITE_DOMAIN}/sitemap.xml'
+
+ROBOTS_TXT = f"""# Content Signals: declare AI usage preferences
 # https://contentsignals.org/
 Content-Signal: ai-train=no, search=yes, ai-input=no
 
@@ -163,7 +165,7 @@ Disallow: /accounts/
 Disallow: /dashboard/
 Disallow: /admin/
 
-Sitemap: https://www.devallix.com/sitemap.xml
+Sitemap: {SITEMAP_URL}
 """
 
 

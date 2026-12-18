@@ -1,3 +1,4 @@
+{% load content_extras %}
 <style>
     .footer-links a { color: var(--text-muted); transition: color 0.2s ease; text-decoration: none; }
     .footer-links a:hover { color: var(--accent-primary); }
@@ -94,7 +95,7 @@
                     {% if site_settings.email %}
                     <div class="mb-3" style="color:var(--text-muted);">
                         <i class="fas fa-envelope me-2"></i>
-                        <span>{{ site_settings.email }}</span>
+                        <span>{{ site_settings.email|obfuscated_email }}</span>
                     </div>
                     {% endif %}
                 </div>

@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load content_extras %}
 
 {% block title %}Contact | {{ block.super }}{% endblock %}
 {% block meta_description %}Contact Devallix to discuss a website, desktop app, mobile app or design project. Send a message or request a quote.{% endblock %}
@@ -79,7 +80,7 @@
                         <div style="min-width:0;">
                             <h6 class="fw-bold mb-1">Email</h6>
                             {% if site_settings.email %}
-                            <a href="mailto:{{ site_settings.email }}" style="color:var(--text-muted);font-size:0.9rem;">{{ site_settings.email }}</a>
+                            <a href="mailto:{{ site_settings.email|obfuscated_email }}" style="color:var(--text-muted);font-size:0.9rem;">{{ site_settings.email|obfuscated_email }}</a>
                             {% else %}
                             <span style="color:var(--text-dim);font-size:0.9rem;">Not configured</span>
                             {% endif %}

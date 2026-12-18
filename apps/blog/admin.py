@@ -34,8 +34,8 @@ class PostLikeAdmin(admin.ModelAdmin):
 
 @admin.register(BlogPost)
 class BlogPostAdmin(admin.ModelAdmin):
-    list_display = ('title', 'slug', 'category', 'author', 'status', 'published_at')
-    list_filter = ('status', 'featured', 'is_recent', 'is_trending', 'category')
+    list_display = ('title', 'slug', 'category', 'author', 'status', 'noindex', 'published_at')
+    list_filter = ('status', 'featured', 'is_recent', 'is_trending', 'noindex', 'category')
     search_fields = ('title', 'content')
     prepopulated_fields = {'slug': ('title',)}
     inlines = [CommentInline]

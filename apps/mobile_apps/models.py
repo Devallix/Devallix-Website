@@ -34,6 +34,10 @@ class MobileApp(models.Model):
     display_order = models.PositiveIntegerField(default=0)
     meta_title = models.CharField(max_length=200, blank=True)
     meta_description = models.TextField(blank=True)
+    noindex = models.BooleanField(
+        default=False,
+        help_text='Add <meta name="robots" content="noindex, follow"> and omit this page from the sitemap.',
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -56,3 +60,7 @@ class MobileApp(models.Model):
 
     def get_absolute_url(self):
         return reverse('mobile_apps:app_detail', kwargs={'slug': self.slug})
+
+    @property
+    def is_indexable(self):
+        return not self.noindex

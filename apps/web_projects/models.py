@@ -2,6 +2,8 @@ from django.db import models
 from django.utils.text import slugify
 from django.urls import reverse
 
+from apps.core.seo import is_thin_content
+
 
 class WebProject(models.Model):
     STATUS_CHOICES = [
@@ -23,6 +25,10 @@ class WebProject(models.Model):
     display_order = models.PositiveIntegerField(default=0)
     meta_title = models.CharField(max_length=200, blank=True)
     meta_description = models.TextField(blank=True)
+    noindex = models.BooleanField(
+        default=False,
+        help_text='Add <meta name="robots" content="noindex, follow"> and omit this page from the sitemap.',
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -45,6 +51,15 @@ class WebProject(models.Model):
 
     def get_absolute_url(self):
         return reverse('web_projects:project_detail', kwargs={'slug': self.slug})
+
+    @property
+    def is_thin(self):
+        """Stub portfolio items with under 200 unique words are thin."""
+        return is_thin_content(self.description, self.short_description)
+
+    @property
+    def is_indexable(self):
+        return not self.noindex and not self.is_thin
 
 
 class ProjectImage(models.Model):

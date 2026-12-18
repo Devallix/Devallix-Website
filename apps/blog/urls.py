@@ -7,6 +7,8 @@ urlpatterns = [
     path('', views.BlogListView.as_view(), name='post_list'),
     path('useful-website-directory/', views.DirectoryView.as_view(), name='useful_website_directory'),
     path('useful-website-directory/<slug:slug>/', views.DirectorySubCategoryView.as_view(), name='useful_website_directory_subcategory'),
+    # Old category URL reported as a 404 in Search Console (301).
+    path('category/websites/', views.legacy_websites_category_redirect, name='legacy_websites_category'),
     # Legacy misspelled "Artificial Inteligence" URLs (301).
     path('category/artificial-inteligence/', views.legacy_ai_category_redirect, name='legacy_ai_category'),
     path('artificial-inteligence/<slug:slug>/', views.legacy_ai_post_redirect, name='legacy_ai_post'),

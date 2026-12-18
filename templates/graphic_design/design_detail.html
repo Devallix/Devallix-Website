@@ -3,6 +3,7 @@
 
 {% block title %}{{ design.name }} | {{ design.get_category_display }} | {{ block.super }}{% endblock %}
 {% block meta_description %}{% if design.meta_description %}{{ design.name }} — {{ design.meta_description|truncatechars:130 }}{% else %}{{ design.short_description|truncatechars:160 }}{% endif %}{% endblock %}
+{% block robots %}{{ design.is_indexable|robots_meta }}{% endblock %}
 {% block og_title %}{{ design.name }} | {{ design.get_category_display }}{% endblock %}
 {% block og_description %}{% if design.meta_description %}{{ design.name }} — {{ design.meta_description|truncatechars:180 }}{% else %}{{ design.short_description|truncatechars:200 }}{% endif %}{% endblock %}
 {% block twitter_title %}{{ design.name }} | {{ design.get_category_display }}{% endblock %}

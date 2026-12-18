@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load content_extras %}
 {% block title %}PC Inspector Privacy Policy | {{ block.super }}{% endblock %}
 {% block meta_description %}How PC Inspector handles information: a local-only system monitor with no telemetry, no analytics and no cloud service.{% endblock %}
 {% block content %}
@@ -30,7 +31,7 @@
                         <strong>Effective date:</strong> 30 November 2026<br>
                         <strong>Last updated:</strong> 30 November 2026<br>
                         <strong>Developer:</strong> Devallix &mdash;
-                        <a href="https://www.devallix.com" target="_blank" rel="noopener">https://www.devallix.com</a>
+                        <a href="{{ base_url }}" target="_blank" rel="noopener">{{ base_url }}</a>
                     </p>
                     <p style="color:var(--text-muted);">
                         This policy explains how PC Inspector handles information. It applies to the desktop
@@ -134,9 +135,9 @@
                     <h4 class="fw-bold mt-4 mb-2">10. Contact</h4>
                     <p style="color:var(--text-muted);">
                         Questions about this policy or the app can be sent to
-                        <a href="mailto:devallix@yahoo.com">devallix@yahoo.com</a> or through the
+                        <a href="mailto:{{ 'devallix@yahoo.com'|obfuscated_email }}">{{ 'devallix@yahoo.com'|obfuscated_email }}</a> or through the
                         <a href="{% url 'contact:contact' %}">contact page</a> at
-                        <a href="https://www.devallix.com" target="_blank" rel="noopener">https://www.devallix.com</a>.
+                        <a href="{{ base_url }}" target="_blank" rel="noopener">{{ base_url }}</a>.
                     </p>
                 </div>
                 <p class="mt-4" style="color:var(--text-muted);">

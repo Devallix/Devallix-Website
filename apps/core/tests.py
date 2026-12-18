@@ -63,12 +63,13 @@ class RobotsAndLlmsTests(TestCase):
         self.assertNotIn('User-agent: *\nDisallow:\n', body)
         self.assertIn(
             'User-agent: *\n'
+            'Content-Signal: ai-train=no, search=yes, ai-input=no\n'
             'Disallow: /accounts/\n'
             'Disallow: /dashboard/\n'
             'Disallow: /admin/\n',
             body,
         )
-        self.assertIn('Sitemap: https://www.devallix.com/sitemap.xml', body)
+        self.assertIn(f'Sitemap: https://{settings.SITE_DOMAIN}/sitemap.xml', body)
 
     def test_llms_txt_is_available_and_lists_key_pages(self):
         site = SiteSettings.load()
@@ -80,9 +81,9 @@ class RobotsAndLlmsTests(TestCase):
         body = response.content.decode()
         self.assertIn(f'# {site.site_name}', body)
         self.assertIn('## Key pages', body)
-        self.assertIn('[Desktop applications](https://www.devallix.com/desktop-apps/)', body)
-        self.assertIn('[Blog](https://www.devallix.com/blog/)', body)
-        self.assertIn('Sitemap: https://www.devallix.com/sitemap.xml', body)
+        self.assertIn(f'[Desktop applications](https://{settings.SITE_DOMAIN}/desktop-apps/)', body)
+        self.assertIn(f'[Blog](https://{settings.SITE_DOMAIN}/blog/)', body)
+        self.assertIn(f'Sitemap: https://{settings.SITE_DOMAIN}/sitemap.xml', body)
 
     def test_static_assets_use_whitenoise_prefix_and_manifest_storage(self):
         self.assertEqual(settings.STATIC_URL, '/assets/')
@@ -144,8 +145,8 @@ class SeoMarkupTests(TestCase):
         response = self.client.get('/')
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, '<link rel="canonical" href="https://www.devallix.com/">')
-        self.assertContains(response, '<meta property="og:url" content="https://www.devallix.com/">')
+        self.assertContains(response, f'<link rel="canonical" href="https://{settings.SITE_DOMAIN}/">')
+        self.assertContains(response, f'<meta property="og:url" content="https://{settings.SITE_DOMAIN}/">')
         self.assertContains(response, '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">')
         self.assertContains(response, 'application/ld+json')
         self.assertContains(response, '"@type": "WebSite"')
@@ -174,8 +175,22 @@ class SeoMarkupTests(TestCase):
         self.assertContains(response, '"@type": "Person"')
         self.assertContains(
             response,
-            f'<link rel="canonical" href="https://www.devallix.com{post.get_absolute_url()}">',
+            f'<link rel="canonical" href="https://{settings.SITE_DOMAIN}{post.get_absolute_url()}">',
         )
+
+    def test_noindex_post_is_not_in_sitemap(self):
+        post = BlogPost.objects.create(
+            title='Thin duplicate article',
+            slug='thin-duplicate-article',
+            author=self.user,
+            content='A very short article.',
+            status='published',
+            published_at=timezone.now(),
+            noindex=True,
+        )
+        response = self.client.get('/sitemap.xml')
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, post.get_absolute_url())
 
     def test_desktop_app_has_software_application_schema(self):
         app = DesktopApplication.objects.create(
@@ -196,3 +211,45 @@ class SeoMarkupTests(TestCase):
         self.assertContains(response, '"name": "Ledger Lite"')
         self.assertContains(response, '"softwareVersion": "1.2.0"')
         self.assertContains(response, '"operatingSystem": "Windows"')
+
+
+@override_settings(DEBUG=False, ALLOWED_HOSTS=['devallix.com', 'www.devallix.com', 'testserver'])
+class CanonicalRedirectTests(TestCase):
+    def test_http_redirects_to_https_on_canonical_host(self):
+        response = self.client.get('/about/?ref=gsc', HTTP_HOST='devallix.com')
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response['Location'], 'https://devallix.com/about/?ref=gsc')
+
+    def test_www_redirects_to_non_www(self):
+        response = self.client.get('/about/', secure=True, HTTP_HOST='www.devallix.com')
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response['Location'], 'https://devallix.com/about/')
+
+    def test_local_dev_host_is_not_redirected(self):
+        with override_settings(DEBUG=True):
+            response = self.client.get('/about/', HTTP_HOST='testserver')
+        self.assertEqual(response.status_code, 200)
+
+    def test_append_slash_is_strict(self):
+        self.assertTrue(settings.APPEND_SLASH)
+        response = self.client.get('/about', HTTP_HOST='testserver')
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response['Location'], '/about/')
+
+    def test_legacy_404_urls_are_permanently_redirected(self):
+        category = self.client.get('/blog/category/websites/', HTTP_HOST='testserver')
+        self.assertEqual(category.status_code, 301)
+        self.assertEqual(category['Location'], '/blog/useful-website-directory/')
+
+        email = self.client.get('/cdn-cgi/l/email-protection', HTTP_HOST='testserver')
+        self.assertEqual(email.status_code, 301)
+        self.assertEqual(email['Location'], '/contact/')
+
+
+class EmailObfuscationTests(TestCase):
+    def test_email_is_not_left_in_cloudflare_detectable_form(self):
+        from apps.core.templatetags.content_extras import obfuscated_email
+
+        rendered = obfuscated_email('devallix@yahoo.com')
+        self.assertNotIn('devallix@yahoo.com', rendered)
+        self.assertIn('devallix&#64;yahoo&#46;com', rendered)

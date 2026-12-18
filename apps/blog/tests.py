@@ -22,6 +22,7 @@ class BlogCommentAndLikeTests(TestCase):
             is_staff=True
         )
         self.category = BlogCategory.objects.create(name='Tech', slug='tech')
+        self.captcha_answer = self._set_captcha()
         self.post = BlogPost.objects.create(
             title='Django Advanced Commenting and Liking',
             slug='django-advanced-commenting-and-liking',
@@ -31,18 +32,24 @@ class BlogCommentAndLikeTests(TestCase):
             status='published'
         )
 
+    def _set_captcha(self):
+        session = self.client.session
+        session['blog_comment_captcha'] = [3, 4, 7]
+        session.save()
+        return '7'
+
     def test_comment_model_creation_and_defaults(self):
         comment = Comment.objects.create(
             post=self.post,
             name='Sarah Connor',
             body='Fantastic writeup on Django systems!'
         )
-        self.assertTrue(comment.is_approved)
+        self.assertFalse(comment.is_approved)
         self.assertIsNotNone(comment.created_at)
         self.assertEqual(comment.name, 'Sarah Connor')
         self.assertIsNone(comment.email)
         self.assertIn('Sarah Connor', str(comment))
-        self.assertEqual(self.post.approved_comments_count, 1)
+        self.assertEqual(self.post.approved_comments_count, 0)
 
     def test_post_like_model_and_properties(self):
         self.assertEqual(self.post.likes_count, 0)
@@ -58,7 +65,9 @@ class BlogCommentAndLikeTests(TestCase):
         url = reverse('blog:post_comment', kwargs={'category_slug': self.post.category.slug, 'slug': self.post.slug})
         response = self.client.post(url, {
             'name': 'John Doe',
-            'body': 'Great article, thoroughly enjoyed reading it!'
+            'body': 'Great article, thoroughly enjoyed reading it!',
+            'website': '',
+            'captcha': self.captcha_answer,
         })
         self.assertEqual(response.status_code, 302)
         self.assertIn(self.post.get_absolute_url(), response.url)
@@ -67,24 +76,82 @@ class BlogCommentAndLikeTests(TestCase):
         comment = Comment.objects.get(post=self.post)
         self.assertEqual(comment.name, 'John Doe')
         self.assertEqual(comment.body, 'Great article, thoroughly enjoyed reading it!')
-        self.assertTrue(comment.is_approved)
+        self.assertFalse(comment.is_approved)
         self.assertIsNotNone(comment.created_at)
 
     def test_comment_submission_ajax_success(self):
         url = reverse('blog:post_comment', kwargs={'category_slug': self.post.category.slug, 'slug': self.post.slug})
         response = self.client.post(
             url,
-            {'name': 'Jane Developer', 'body': 'This solved my immediate issue, thank you!'},
+            {
+                'name': 'Jane Developer',
+                'body': 'This solved my immediate issue, thank you!',
+                'website': '',
+                'captcha': self.captcha_answer,
+            },
             HTTP_X_REQUESTED_WITH='XMLHttpRequest'
         )
         self.assertEqual(response.status_code, 200)
         data = response.json()
         self.assertEqual(data['status'], 'success')
-        self.assertEqual(data['comment']['name'], 'Jane Developer')
-        self.assertEqual(data['comment']['initial'], 'J')
-        self.assertIn('2026', data['comment']['created_at'])
-        self.assertIn('2026', data['comment']['date_short'])
-        self.assertEqual(data['comments_count'], 1)
+        self.assertIn('awaiting moderation', data['message'])
+        self.assertNotIn('comment', data)
+        self.assertRegex(data['captcha_question'], r'^What is \d+ \+ \d+\?$')
+        self.assertEqual(Comment.objects.filter(post=self.post, is_approved=False).count(), 1)
+        self.assertEqual(data['comments_count'], 0)
+
+    def test_spam_links_and_honeypot_are_rejected(self):
+        url = reverse('blog:post_comment', kwargs={'category_slug': self.post.category.slug, 'slug': self.post.slug})
+
+        link_response = self.client.post(
+            url,
+            {
+                'name': 'AI Stencil Maker',
+                'body': 'Visit aistencilmaker.com for free tools!',
+                'website': '',
+                'captcha': self.captcha_answer,
+            },
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(link_response.status_code, 400)
+        self.assertIn('body', link_response.json()['errors'])
+        self.assertEqual(Comment.objects.count(), 0)
+
+        self.captcha_answer = self._set_captcha()
+        honeypot_response = self.client.post(
+            url,
+            {
+                'name': 'Human Looking Bot',
+                'body': 'A legitimate looking comment with no links.',
+                'website': 'https://spam.example.com',
+                'captcha': self.captcha_answer,
+            },
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(honeypot_response.status_code, 400)
+        self.assertEqual(Comment.objects.count(), 0)
+
+    def test_thin_directory_and_noindex_posts_are_not_indexable(self):
+        directory = BlogCategory.objects.create(
+            name='Useful Websites', slug='useful-websites',
+            is_useful_websites_directory=True,
+        )
+        thin = BlogPost.objects.create(
+            title='Short directory entry', slug='short-directory-entry',
+            author=self.author, category=directory,
+            content='A very short entry.', status='published',
+        )
+        self.assertTrue(thin.is_thin)
+        self.assertFalse(thin.is_indexable)
+
+        duplicate = BlogPost.objects.create(
+            title='Duplicate article', slug='duplicate-article',
+            author=self.author, content='A short duplicate article.',
+            status='published', noindex=True,
+        )
+        self.assertFalse(duplicate.is_indexable)
+        response = self.client.get(duplicate.get_absolute_url())
+        self.assertContains(response, '<meta name="robots" content="noindex, follow">')
 
     def test_comment_submission_validation_errors(self):
         url = reverse('blog:post_comment', kwargs={'category_slug': self.post.category.slug, 'slug': self.post.slug})
@@ -144,7 +211,10 @@ class BlogCommentAndLikeTests(TestCase):
 
     def test_post_detail_view_renders_comments_and_like_button(self):
         # Create comment and like
-        Comment.objects.create(post=self.post, name='Alice Reader', body='Very insightful thoughts!')
+        Comment.objects.create(
+            post=self.post, name='Alice Reader', body='Very insightful thoughts!',
+            is_approved=True,
+        )
         PostLike.objects.create(post=self.post, session_key='session-123')
 
         response = self.client.get(self.post.get_absolute_url())
@@ -182,12 +252,12 @@ class BlogCommentAndLikeTests(TestCase):
         toggle_res = self.client.post(toggle_url, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
         self.assertEqual(toggle_res.status_code, 200)
         comment.refresh_from_db()
-        self.assertFalse(comment.is_approved)
+        self.assertTrue(comment.is_approved)
 
         # Toggle back
         self.client.post(toggle_url, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
         comment.refresh_from_db()
-        self.assertTrue(comment.is_approved)
+        self.assertFalse(comment.is_approved)
 
         # Staff can delete comment
         delete_url = reverse('dashboard:comment_delete', kwargs={'pk': comment.pk})

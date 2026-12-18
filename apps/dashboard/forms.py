@@ -35,7 +35,7 @@ class AppForm(forms.ModelForm):
             'minimum_requirements', 'installation_instructions', 'logo', 'banner',
             'installer_url', 'zip_url', 'website_url', 'github_url', 'video_url',
             'microsoft_store_available', 'microsoft_store_coming_soon',
-            'featured', 'published', 'meta_title', 'meta_description',
+            'featured', 'published', 'meta_title', 'meta_description', 'noindex',
         ]
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),
@@ -139,6 +139,7 @@ class AppForm(forms.ModelForm):
             HTML('<h6 class="fw-bold mb-3" style="color:var(--accent);"><i class="fas fa-search me-2"></i>SEO</h6>'),
             'meta_title',
             'meta_description',
+            'noindex',
             ButtonHolder(
                 Submit('submit', 'Save Application', css_class='btn btn-accent mt-3')
             ),
@@ -200,7 +201,7 @@ class ProjectForm(forms.ModelForm):
         fields = [
             'name', 'short_description', 'description', 'technologies',
             'image', 'live_demo_url', 'github_url', 'status', 'featured',
-            'meta_title', 'meta_description',
+            'meta_title', 'meta_description', 'noindex',
         ]
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),
@@ -245,6 +246,7 @@ class ProjectForm(forms.ModelForm):
             HTML('<h6 class="fw-bold mb-3" style="color:var(--accent);"><i class="fas fa-search me-2"></i>SEO</h6>'),
             'meta_title',
             'meta_description',
+            'noindex',
             ButtonHolder(
                 Submit('submit', 'Save Project', css_class='btn btn-accent mt-3')
             ),
@@ -299,7 +301,7 @@ class BlogPostForm(forms.ModelForm):
             'title', 'category', 'subcategory', 'tags', 'featured_image', 'excerpt',
             'content', 'status', 'featured', 'is_recent', 'is_trending',
             'meta_title', 'meta_description', 'meta_keywords',
-            'meta_og_title', 'meta_og_description',
+            'meta_og_title', 'meta_og_description', 'noindex',
         ]
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control'}),
@@ -385,6 +387,7 @@ class BlogPostForm(forms.ModelForm):
             'meta_keywords',
             'meta_og_title',
             'meta_og_description',
+            'noindex',
             ButtonHolder(
                 Submit('submit', 'Save Post', css_class='btn btn-accent mt-3')
             ),
@@ -649,7 +652,7 @@ class MobileAppForm(DisplayOrderMixin, forms.ModelForm):
             'name', 'short_description', 'description', 'platform', 'technologies',
             'version', 'logo', 'image', 'play_store_url', 'app_store_url',
             'website_url', 'github_url', 'status', 'featured', 'display_order',
-            'meta_title', 'meta_description',
+            'meta_title', 'meta_description', 'noindex',
         ]
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),
@@ -714,6 +717,7 @@ class MobileAppForm(DisplayOrderMixin, forms.ModelForm):
             HTML('<h6 class="fw-bold mb-3" style="color:var(--accent);"><i class="fas fa-search me-2"></i>SEO</h6>'),
             'meta_title',
             'meta_description',
+            'noindex',
             ButtonHolder(
                 Submit('submit', 'Save Mobile App', css_class='btn btn-accent mt-3')
             ),
@@ -726,7 +730,7 @@ class GraphicDesignForm(DisplayOrderMixin, forms.ModelForm):
         fields = [
             'name', 'category', 'short_description', 'description', 'image',
             'client', 'tools', 'project_url', 'featured', 'published',
-            'display_order', 'meta_title', 'meta_description',
+            'display_order', 'meta_title', 'meta_description', 'noindex',
         ]
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),
@@ -777,6 +781,7 @@ class GraphicDesignForm(DisplayOrderMixin, forms.ModelForm):
             HTML('<h6 class="fw-bold mb-3" style="color:var(--accent);"><i class="fas fa-search me-2"></i>SEO</h6>'),
             'meta_title',
             'meta_description',
+            'noindex',
             ButtonHolder(
                 Submit('submit', 'Save Design Project', css_class='btn btn-accent mt-3')
             ),

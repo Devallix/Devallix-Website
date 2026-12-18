@@ -4,6 +4,7 @@
 
 {% block title %}{{ project.name }} | {{ block.super }}{% endblock %}
 {% block meta_description %}{{ project.meta_description|default:project.short_description|truncatechars:160 }}{% endblock %}
+{% block robots %}{{ project.is_indexable|robots_meta }}{% endblock %}
 {% block meta_keywords %}{% for tech in project.technologies.all %}{{ tech.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endblock %}
 {% block og_title %}{{ project.name }}{% endblock %}
 {% block og_description %}{{ project.meta_description|default:project.short_description|truncatechars:200 }}{% endblock %}

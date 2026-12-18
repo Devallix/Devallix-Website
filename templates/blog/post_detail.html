@@ -4,6 +4,7 @@
 {% block title %}{{ post.meta_title|seo_title:post.title }} | {{ block.super }}{% endblock %}
 {% block meta_description %}{{ post.meta_description|default:post.excerpt|default:post.content|striptags|truncatechars:160 }}{% endblock %}
 {% block meta_keywords %}{{ post.meta_keywords|default:site_settings.meta_keywords|default:'developer, portfolio, software, applications' }}{% endblock %}
+{% block robots %}{{ post.is_indexable|robots_meta }}{% endblock %}
 {% block og_title %}{{ post.meta_og_title|default:post.meta_title|seo_title:post.title }}{% endblock %}
 {% block og_description %}{{ post.meta_og_description|default:post.meta_description|default:post.excerpt|default:post.content|striptags|truncatechars:200 }}{% endblock %}
 {% block twitter_title %}{{ post.meta_og_title|default:post.meta_title|seo_title:post.title }}{% endblock %}
@@ -441,9 +442,22 @@
                                 <textarea name="body" id="comment_body" class="form-control" rows="4" placeholder="Write your thoughts, feedback, or response..." required style="background:var(--bg-primary);border:1px solid var(--border-color);color:var(--text-white);padding:10px 14px;border-radius:var(--radius-sm);"></textarea>
                             </div>
 
+                            {# Honeypot: humans never fill this hidden field. #}
+                            <div class="visually-hidden" aria-hidden="true">
+                                <label for="comment_website">Website</label>
+                                <input type="text" name="website" id="comment_website" autocomplete="off" tabindex="-1">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="comment_captcha_input" id="comment-captcha-label" class="form-label" style="font-weight:600;font-size:0.9rem;color:var(--text-white);">
+                                    {{ comment_form.captcha.label }} <span style="color:var(--accent-primary);">*</span>
+                                </label>
+                                <input type="text" name="captcha" id="comment_captcha_input" class="form-control" inputmode="numeric" autocomplete="off" placeholder="Your answer" required style="background:var(--bg-primary);border:1px solid var(--border-color);color:var(--text-white);padding:10px 14px;border-radius:var(--radius-sm);">
+                            </div>
+
                             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                                 <small style="color:var(--text-dim);font-size:0.8rem;">
-                                    <i class="fas fa-check-circle me-1" style="color:var(--accent-primary);"></i>Comments appear directly with your posting date.
+                                    <i class="fas fa-shield-alt me-1" style="color:var(--accent-primary);"></i>Comments are moderated before they appear. Links are not allowed.
                                 </small>
                                 <button type="submit" id="submit-comment-button" class="btn btn-accent d-inline-flex align-items-center gap-2" style="padding:10px 24px;font-weight:600;">
                                     <i class="fas fa-paper-plane" id="submit-icon"></i>
@@ -690,10 +704,9 @@ document.addEventListener('DOMContentLoaded', function() {
             const alertBox = document.getElementById('comment-form-alert');
             const nameInput = document.getElementById('comment_name');
             const bodyInput = document.getElementById('comment_body');
-            const commentsList = document.getElementById('comments-list');
-            const placeholder = document.getElementById('no-comments-placeholder');
-            const badgeCount = document.getElementById('comments-count-badge');
-            const headerCommentsCount = document.getElementById('header-comments-count');
+            const captchaInput = document.getElementById('comment_captcha_input');
+            const captchaLabel = document.getElementById('comment-captcha-label');
+            const websiteInput = document.getElementById('comment_website');
             const url = commentForm.getAttribute('action');
             const formData = new FormData(commentForm);
 
@@ -720,43 +733,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     alertBox.style = 'background:rgba(40,167,69,0.15);color:#28a745;border:1px solid rgba(40,167,69,0.3);border-radius:var(--radius-sm);';
                     alertBox.innerHTML = '<i class="fas fa-check-circle me-1"></i> ' + data.message;
                     
+                    // Comments are moderated, so nothing is appended to the list.
                     nameInput.value = '';
                     bodyInput.value = '';
-
-                    if (placeholder) {
-                        placeholder.style.display = 'none';
+                    if (websiteInput) websiteInput.value = '';
+                    if (captchaInput) captchaInput.value = '';
+                    if (captchaLabel && data.captcha_question) {
+                        captchaLabel.firstChild.textContent = data.captcha_question + ' ';
                     }
-
-                    const comment = data.comment;
-                    const newCommentEl = document.createElement('div');
-                    newCommentEl.className = 'card-custom p-4 comment-card comment-new-entry';
-                    newCommentEl.id = 'comment-' + comment.id;
-                    newCommentEl.style = 'background:var(--bg-primary);border:1px solid rgba(182,255,0,0.35);border-radius:var(--radius-md);';
-                    newCommentEl.innerHTML = `
-                        <div class="d-flex justify-content-between align-items-start mb-2">
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="comment-avatar" style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.2);">
-                                    <span style="color:var(--bg-primary);font-weight:700;font-size:0.9rem;">${comment.initial}</span>
-                                </div>
-                                <div>
-                                    <h6 class="fw-bold mb-0" style="font-size:0.95rem;color:var(--text-white);">${escapeHtml(comment.name)}</h6>
-                                    <div class="d-flex align-items-center gap-2 mt-1 flex-wrap">
-                                        <span style="color:var(--text-dim);font-size:0.8rem;">
-                                            <i class="far fa-calendar-alt me-1" style="color:var(--accent-primary);"></i>${comment.created_at}
-                                        </span>
-                                        <span class="badge" style="background:rgba(182,255,0,0.15);color:var(--accent-primary);font-size:0.75rem;padding:2px 7px;border-radius:6px;font-weight:500;">
-                                            Just now
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <p class="comment-body mt-2 mb-0" style="color:var(--text-muted);font-size:0.95rem;line-height:1.7;">${escapeHtml(comment.body).replace(/\n/g, '<br>')}</p>
-                    `;
-                    commentsList.prepend(newCommentEl);
-
-                    if (badgeCount) badgeCount.textContent = data.comments_count;
-                    if (headerCommentsCount) headerCommentsCount.textContent = data.comments_count;
 
                     setTimeout(() => {
                         alertBox.className = 'alert d-none';
@@ -765,6 +749,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     alertBox.className = 'alert alert-danger d-block';
                     alertBox.style = 'background:rgba(220,53,69,0.15);color:#dc3545;border:1px solid rgba(220,53,69,0.3);border-radius:var(--radius-sm);';
                     alertBox.innerHTML = '<i class="fas fa-exclamation-circle me-1"></i> ' + (data.message || 'Error posting comment.');
+                    if (captchaInput) captchaInput.value = '';
+                    if (captchaLabel && data.captcha_question) {
+                        captchaLabel.firstChild.textContent = data.captcha_question + ' ';
+                    }
                 }
             })
             .catch(err => {

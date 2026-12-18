@@ -2,7 +2,8 @@ import re
 from html.parser import HTMLParser
 from io import StringIO
 
-from django.http import HttpResponse
+from django.conf import settings
+from django.http import HttpResponse, HttpResponsePermanentRedirect
 from django.utils.cache import patch_vary_headers
 
 
@@ -266,6 +267,51 @@ class MarkdownNegotiationMiddleware:
             if header in response:
                 md_response[header] = response[header]
         return md_response
+
+
+class CanonicalHostRedirectMiddleware:
+    """301-redirect http and www traffic to https://devallix.com.
+
+    Search Console reports four canonical duplicates because the same page was
+    reachable on http, https, www and non-www. Serving one canonical form keeps
+    link equity from being split between those variants. Safe methods only are
+    redirected so form submissions are never silently downgraded to a GET.
+    """
+
+    SAFE_METHODS = ('GET', 'HEAD', 'OPTIONS')
+    LOCAL_HOSTS = {'localhost', '127.0.0.1', '::1', 'testserver'}
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.method in self.SAFE_METHODS and self.needs_redirect(request):
+            target = f'https://{self.canonical_domain}{request.get_full_path()}'
+            return HttpResponsePermanentRedirect(target)
+        return self.get_response(request)
+
+    @property
+    def canonical_domain(self):
+        return getattr(settings, 'SITE_DOMAIN', 'devallix.com')
+
+    def needs_redirect(self, request):
+        from urllib.parse import urlsplit
+
+        try:
+            host = (urlsplit('//' + request.get_host()).hostname or '').lower()
+        except Exception:
+            return False
+
+        if host in self.LOCAL_HOSTS or host.endswith('.localhost'):
+            return False
+
+        canonical = self.canonical_domain
+        if host not in (canonical, f'www.{canonical}'):
+            # Other hosts (e.g. a separate app subdomain) are not ours to rewrite.
+            return False
+        if settings.DEBUG:
+            return False
+        return (not request.is_secure()) or host != canonical
 
 
 class LinkHeaderMiddleware:

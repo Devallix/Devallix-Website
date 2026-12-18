@@ -1,6 +1,7 @@
 from django.contrib.sitemaps.views import sitemap
 from django.urls import path
 from django.views.decorators.cache import cache_page
+from django.views.generic import RedirectView
 from . import views
 from .sitemaps import sitemaps
 
@@ -9,6 +10,13 @@ app_name = 'core'
 urlpatterns = [
     path('favicon.ico', views.favicon, name='favicon'),
     path('robots.txt', views.robots_txt, name='robots_txt'),
+    # Cloudflare's email obfuscator used to emit this URL; keep old links/crawls
+    # from 404ing by pointing them at the contact page.
+    path(
+        'cdn-cgi/l/email-protection',
+        RedirectView.as_view(pattern_name='contact:contact', permanent=True),
+        name='legacy_email_protection',
+    ),
     path('llms.txt', views.llms_txt, name='llms_txt'),
     path('.well-known/api-catalog', views.api_catalog, name='api_catalog'),
     path('openapi.json', views.openapi_spec, name='openapi_spec'),
