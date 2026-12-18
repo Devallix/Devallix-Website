@@ -12,7 +12,7 @@ ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='www.devallix.com,devallix.com,l
 
 # Every public URL has exactly one indexable form: https://devallix.com/.../
 # Old www/http variants are 301-redirected to it by CanonicalHostRedirectMiddleware.
-SITE_DOMAIN = config('SITE_DOMAIN', default='devallix.com').removeprefix('www.').strip('/')
+SITE_DOMAIN = config('SITE_DOMAIN', default='www.devallix.com')
 APPEND_SLASH = True
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
