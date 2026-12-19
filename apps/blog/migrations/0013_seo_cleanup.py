@@ -90,9 +90,9 @@ def normalize_internal_links(apps, schema_editor):
         updates = {}
         for field in ('content', 'excerpt', 'meta_description'):
             value = getattr(post, field) or ''
-            fixed = value.replace('https://www.devallix.com', 'https://devallix.com')
-            fixed = fixed.replace('http://www.devallix.com', 'https://devallix.com')
-            fixed = fixed.replace('http://devallix.com', 'https://devallix.com')
+            fixed = value.replace('https://devallix.com', 'https://www.devallix.com')
+            fixed = fixed.replace('http://www.devallix.com', 'https://www.devallix.com')
+            fixed = fixed.replace('http://devallix.com', 'https://www.devallix.com')
             if fixed != value:
                 updates[field] = fixed
         if updates:

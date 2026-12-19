@@ -10,8 +10,8 @@ DEBUG = config('DEBUG', default=False, cast=bool)
 
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='www.devallix.com,devallix.com,localhost,127.0.0.1', cast=Csv())
 
-# Every public URL has exactly one indexable form: https://devallix.com/.../
-# Old www/http variants are 301-redirected to it by CanonicalHostRedirectMiddleware.
+# Every public URL has exactly one indexable form: https://www.devallix.com/.../
+# Bare-domain and http traffic are 301-redirected to it by CanonicalHostRedirectMiddleware.
 SITE_DOMAIN = config('SITE_DOMAIN', default='www.devallix.com')
 APPEND_SLASH = True
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

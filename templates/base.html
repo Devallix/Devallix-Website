@@ -35,7 +35,7 @@
     <meta name="twitter:description" content="{% block twitter_description %}{{ site_settings.meta_description|default:site_settings.site_tagline|default:''|truncatechars:200 }}{% endblock %}">
 
     {% block canonical %}
-    <link rel="canonical" href="{{ canonical_url }}">
+    <link rel="canonical" href="https://www.devallix.com{{ request.path }}">
     {% endblock %}
 
     <script type="application/ld+json">{{ site_json_ld|safe }}</script>

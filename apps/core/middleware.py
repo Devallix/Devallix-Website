@@ -270,7 +270,7 @@ class MarkdownNegotiationMiddleware:
 
 
 class CanonicalHostRedirectMiddleware:
-    """301-redirect http and www traffic to https://devallix.com.
+    """301-redirect http and bare-domain traffic to https://www.devallix.com.
 
     Search Console reports four canonical duplicates because the same page was
     reachable on http, https, www and non-www. Serving one canonical form keeps
@@ -292,7 +292,8 @@ class CanonicalHostRedirectMiddleware:
 
     @property
     def canonical_domain(self):
-        return getattr(settings, 'SITE_DOMAIN', 'devallix.com')
+        domain = getattr(settings, 'SITE_DOMAIN', 'www.devallix.com').lower().strip('/')
+        return domain if domain.startswith('www.') else f'www.{domain}'
 
     def needs_redirect(self, request):
         from urllib.parse import urlsplit
@@ -306,7 +307,8 @@ class CanonicalHostRedirectMiddleware:
             return False
 
         canonical = self.canonical_domain
-        if host not in (canonical, f'www.{canonical}'):
+        bare_domain = canonical.removeprefix('www.')
+        if host not in (canonical, bare_domain):
             # Other hosts (e.g. a separate app subdomain) are not ours to rewrite.
             return False
         if settings.DEBUG:

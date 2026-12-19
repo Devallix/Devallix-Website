@@ -216,14 +216,18 @@ class SeoMarkupTests(TestCase):
 @override_settings(DEBUG=False, ALLOWED_HOSTS=['devallix.com', 'www.devallix.com', 'testserver'])
 class CanonicalRedirectTests(TestCase):
     def test_http_redirects_to_https_on_canonical_host(self):
-        response = self.client.get('/about/?ref=gsc', HTTP_HOST='devallix.com')
+        response = self.client.get('/about/?ref=gsc', HTTP_HOST='www.devallix.com')
         self.assertEqual(response.status_code, 301)
-        self.assertEqual(response['Location'], 'https://devallix.com/about/?ref=gsc')
+        self.assertEqual(response['Location'], 'https://www.devallix.com/about/?ref=gsc')
 
-    def test_www_redirects_to_non_www(self):
-        response = self.client.get('/about/', secure=True, HTTP_HOST='www.devallix.com')
+    def test_non_www_redirects_to_www(self):
+        response = self.client.get('/about/', secure=True, HTTP_HOST='devallix.com')
         self.assertEqual(response.status_code, 301)
-        self.assertEqual(response['Location'], 'https://devallix.com/about/')
+        self.assertEqual(response['Location'], 'https://www.devallix.com/about/')
+
+    def test_https_www_is_not_redirected(self):
+        response = self.client.get('/about/', secure=True, HTTP_HOST='www.devallix.com')
+        self.assertEqual(response.status_code, 200)
 
     def test_local_dev_host_is_not_redirected(self):
         with override_settings(DEBUG=True):

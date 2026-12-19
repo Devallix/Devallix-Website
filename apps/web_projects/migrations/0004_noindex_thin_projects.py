@@ -19,9 +19,9 @@ def normalize_internal_links(apps, schema_editor):
     Project = apps.get_model('web_projects', 'WebProject')
     for project in Project.objects.exclude(live_demo_url='').only('id', 'live_demo_url'):
         url = project.live_demo_url
-        fixed = url.replace('https://www.devallix.com', 'https://devallix.com')
-        fixed = fixed.replace('http://www.devallix.com', 'https://devallix.com')
-        fixed = fixed.replace('http://devallix.com', 'https://devallix.com')
+        fixed = url.replace('https://devallix.com', 'https://www.devallix.com')
+        fixed = fixed.replace('http://www.devallix.com', 'https://www.devallix.com')
+        fixed = fixed.replace('http://devallix.com', 'https://www.devallix.com')
         if fixed != url:
             Project.objects.filter(pk=project.pk).update(live_demo_url=fixed)
 
