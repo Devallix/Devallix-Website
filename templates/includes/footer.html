@@ -104,6 +104,12 @@
 
         <div style="border-top:1px solid var(--border-color);margin-top:2rem;">
             <div class="py-4 text-center">
+                {% url 'core:home' as home_url %}
+                {% if request.path == home_url %}
+                <p class="mb-2" style="font-size:0.85rem;">
+                    <a href="https://trafficpeak.io" target="_blank" rel="noopener noreferrer" style="color:var(--accent-secondary);text-decoration:none;">Boost Your Website Traffic with TrafficPeak</a>
+                </p>
+                {% endif %}
                 <p style="color:var(--text-dim);font-size:0.85rem;margin:0;">
                     &copy; Devallix 2026. All rights reserved.
                 </p>
