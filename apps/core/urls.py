@@ -32,6 +32,7 @@ urlpatterns = [
     path('', views.HomeView.as_view(), name='home'),
     path('about/', views.AboutView.as_view(), name='about'),
     path('skills/', views.SkillsView.as_view(), name='skills'),
+    path('hire-django-developer/', views.HireDjangoDeveloperView.as_view(), name='hire_django_developer'),
     path('privacy-policy/', views.PrivacyPolicyView.as_view(), name='privacy_policy'),
     path('terms/', views.TermsView.as_view(), name='terms'),
 ]

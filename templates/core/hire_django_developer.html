@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% load content_extras %}
+{% block title %}Hire a Django Developer for Python Web Apps | Devallix{% endblock %}
+{% block meta_description %}Hire a Django developer to build online stores, management systems and custom web apps. Remote work for US, UK and Canadian businesses.{% endblock %}
+{% block og_title %}Hire a Django Developer for Python Web Apps | Devallix{% endblock %}
+{% block og_description %}Hire a Django developer to build online stores, management systems and custom web apps. Remote work for US, UK and Canadian businesses.{% endblock %}
+{% block twitter_title %}Hire a Django Developer for Python Web Apps | Devallix{% endblock %}
+{% block twitter_description %}Hire a Django developer to build online stores, management systems and custom web apps. Remote work for US, UK and Canadian businesses.{% endblock %}
+
+{% block content %}
+<div class="page-header" style="padding-bottom:40px;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-9" data-aos="fade-up">
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb" style="background:none;padding:0;margin:0;">
+                        <li class="breadcrumb-item"><a href="{% url 'core:home' %}" style="color:var(--text-dim);">Home</a></li>
+                        <li class="breadcrumb-item active" style="color:var(--accent-primary);">Hire a Django Developer</li>
+                    </ol>
+                </nav>
+                <span class="badge-custom mb-3"><i class="fas fa-code me-1"></i> Django &amp; Python</span>
+                <h1 class="section-title">Hire a Django Developer</h1>
+                <div class="divider"></div>
+                <p style="color:var(--text-muted);font-size:1.1rem;line-height:1.8;max-width:820px;">
+                    I build web applications with Django and Python: online stores, management systems and custom tools for your business. I’m based in Ghana and work remotely with clients in the United States, United Kingdom and Canada.
+                </p>
+                <div class="mt-4">
+                    <a href="https://www.devallix.com/contact/" class="btn btn-primary-custom btn-lg">
+                        <i class="fas fa-paper-plane me-2"></i> Tell me about your project
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="section-padding" style="padding-top:40px;">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-8">
+
+                <div class="mb-5" data-aos="fade-up">
+                    <h2 class="h4 fw-bold mb-4"><i class="fas fa-hammer me-2" style="color:var(--accent-primary);"></i>What I can build for you</h2>
+                    <ul style="color:var(--text-muted);line-height:1.9;padding-left:1.3rem;">
+                        <li class="mb-2"><strong style="color:var(--text-white);">Online stores:</strong> product catalogue, search, shopping cart, checkout and order tracking.</li>
+                        <li class="mb-2"><strong style="color:var(--text-white);">Management systems:</strong> records, appointments, attendance, finance and reports in one place.</li>
+                        <li class="mb-2"><strong style="color:var(--text-white);">Custom web apps:</strong> user accounts, roles, dashboards and APIs built around how you work.</li>
+                    </ul>
+                </div>
+
+                <div class="mb-5" data-aos="fade-up">
+                    <h2 class="h4 fw-bold mb-4"><i class="fas fa-folder-open me-2" style="color:var(--accent-primary);"></i>Recent Django projects</h2>
+                    <div class="d-flex flex-column gap-3">
+
+                        <div class="card-custom">
+                            <h3 class="h5 fw-bold mb-2">
+                                <a href="https://www.devallix.com/web-apps/ecommerce/" style="color:var(--accent-primary);text-decoration:none;">Ecommerce store</a>
+                            </h3>
+                            <p style="color:var(--text-muted);margin-bottom:0.75rem;">An online store with customer accounts, product search, a shopping cart, order management and an admin dashboard.</p>
+                            <a href="https://github.com/Devallix/Django-ecommerce" target="_blank" rel="noopener noreferrer" style="color:var(--accent-secondary);font-size:0.9rem;"><i class="fab fa-github me-1"></i> View the code</a>
+                        </div>
+
+                        <div class="card-custom">
+                            <h3 class="h5 fw-bold mb-2">
+                                <a href="https://www.devallix.com/web-apps/ebenezer-educational-centre-school-management-system-ebsms/" style="color:var(--accent-primary);text-decoration:none;">School management system</a>
+                            </h3>
+                            <p style="color:var(--text-muted);margin-bottom:0.75rem;">Built for managing a basic school: students, teachers, attendance, exam results, finance, library and reports.</p>
+                            <a href="https://github.com/Devallix/School-Management-System" target="_blank" rel="noopener noreferrer" style="color:var(--accent-secondary);font-size:0.9rem;"><i class="fab fa-github me-1"></i> View the code</a>
+                        </div>
+
+                        <div class="card-custom">
+                            <h3 class="h5 fw-bold mb-2">
+                                <a href="https://www.devallix.com/web-apps/django-hospital-management-system/" style="color:var(--accent-primary);text-decoration:none;">Hospital management system</a>
+                            </h3>
+                            <p style="color:var(--text-muted);margin-bottom:0.75rem;">Patient records and appointment scheduling, with separate roles for doctors, receptionists, patients and administrators.</p>
+                            <a href="https://github.com/Devallix/Hospital-Management-System" target="_blank" rel="noopener noreferrer" style="color:var(--accent-secondary);font-size:0.9rem;"><i class="fab fa-github me-1"></i> View the code</a>
+                        </div>
+
+                        {% for project in additional_django_projects %}
+                        <div class="card-custom">
+                            <h3 class="h5 fw-bold mb-2">
+                                <a href="{{ project.get_absolute_url }}" style="color:var(--accent-primary);text-decoration:none;">{{ project.name }}</a>
+                            </h3>
+                            <p style="color:var(--text-muted);margin-bottom:0.75rem;">{{ project.short_description|default:project.description|truncatewords:45 }}</p>
+                            <div class="d-flex flex-wrap gap-3">
+                                <a href="{{ project.get_absolute_url }}" style="color:var(--accent-secondary);font-size:0.9rem;"><i class="fas fa-arrow-right me-1"></i> View the project</a>
+                                {% if project.github_url %}
+                                <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-secondary);font-size:0.9rem;"><i class="fab fa-github me-1"></i> View the code</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                    </div>
+                </div>
+
+                <div class="mb-5" data-aos="fade-up">
+                    <h2 class="h4 fw-bold mb-4"><i class="fas fa-handshake me-2" style="color:var(--accent-primary);"></i>How we work together</h2>
+                    <ul style="color:var(--text-muted);line-height:1.9;padding-left:1.3rem;">
+                        <li class="mb-2"><strong style="color:var(--text-white);">Talk:</strong> you describe the problem and who will use the system.</li>
+                        <li class="mb-2"><strong style="color:var(--text-white);">Plan:</strong> I send a written scope, timeline and price.</li>
+                        <li class="mb-2"><strong style="color:var(--text-white);">Build:</strong> you review working versions as features are finished.</li>
+                        <li class="mb-2"><strong style="color:var(--text-white);">Launch:</strong> I deploy the app and show you how to manage it.</li>
+                    </ul>
+                </div>
+
+                <div class="mb-5" data-aos="fade-up">
+                    <h2 class="h4 fw-bold mb-4"><i class="fas fa-question-circle me-2" style="color:var(--accent-primary);"></i>Common questions</h2>
+                    <div class="d-flex flex-column gap-3">
+                        <div class="card-custom">
+                            <p style="margin:0;line-height:1.8;"><strong style="color:var(--text-white);">Can you work with my time zone?</strong> <span style="color:var(--text-muted);">I’m on GMT. That matches the UK in winter and leaves shared working hours with North America.</span></p>
+                        </div>
+                        <div class="card-custom">
+                            <p style="margin:0;line-height:1.8;"><strong style="color:var(--text-white);">Can you improve an existing Django site?</strong> <span style="color:var(--text-muted);">Yes. I can fix bugs, speed up slow pages and add features.</span></p>
+                        </div>
+                        <div class="card-custom">
+                            <p style="margin:0;line-height:1.8;"><strong style="color:var(--text-white);">Do you only use Django?</strong> <span style="color:var(--text-muted);">Django and Python are the core. I also build websites, desktop apps and mobile apps.</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-custom" data-aos="fade-up">
+                    <h2 class="h4 fw-bold mb-3"><i class="fas fa-rocket me-2" style="color:var(--accent-primary);"></i>Start your project</h2>
+                    <p style="color:var(--text-muted);margin-bottom:1.25rem;line-height:1.8;">
+                        Send a short description of what you need. <a href="https://www.devallix.com/contact/" style="color:var(--accent-primary);">Contact me</a> or email <a href="mailto:{{ 'devallix@yahoo.com'|obfuscated_email }}" style="color:var(--accent-primary);">{{ 'devallix@yahoo.com'|obfuscated_email }}</a>.
+                    </p>
+                    <a href="https://www.devallix.com/contact/" class="btn btn-primary-custom">
+                        <i class="fas fa-paper-plane me-2"></i> Contact me
+                    </a>
+                </div>
+
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card-custom mb-4" data-aos="fade-left">
+                    <h5 class="fw-bold mb-3"><i class="fas fa-globe me-2" style="color:var(--accent-primary);"></i>Remote Collaboration</h5>
+                    <p style="color:var(--text-muted);font-size:0.95rem;line-height:1.8;margin:0;">Based in Ghana (GMT), working remotely with clients in the United States, United Kingdom and Canada.</p>
+                </div>
+                <div class="card-custom" data-aos="fade-left" data-aos-delay="200">
+                    <h5 class="fw-bold mb-3"><i class="fas fa-envelope me-2" style="color:var(--accent-secondary);"></i>Get in Touch</h5>
+                    <p style="color:var(--text-muted);font-size:0.95rem;margin-bottom:1rem;">Tell me what you want to build and I’ll send a written scope, timeline and price.</p>
+                    <a href="https://www.devallix.com/contact/" class="btn btn-outline-custom w-100 justify-content-center">
+                        <i class="fas fa-paper-plane me-1"></i> Contact me
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

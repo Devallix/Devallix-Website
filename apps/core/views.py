@@ -3,7 +3,7 @@ from pathlib import Path
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.staticfiles import finders
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.urls import reverse
 from django.utils import timezone
@@ -365,6 +365,32 @@ class SkillsView(TemplateView):
         context = super().get_context_data(**kwargs)
         context['categories'] = SkillCategory.objects.prefetch_related('skills').all()
         context['skills'] = Skill.objects.select_related('category').all()
+        return context
+
+
+FEATURED_DJANGO_PROJECT_SLUGS = (
+    'ecommerce',
+    'ebenezer-educational-centre-school-management-system-ebsms',
+    'django-hospital-management-system',
+)
+
+
+class HireDjangoDeveloperView(TemplateView):
+    template_name = 'core/hire_django_developer.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['additional_django_projects'] = (
+            WebProject.objects.filter(status='completed')
+            .filter(Q(description__icontains='django') | Q(name__icontains='django'))
+            .exclude(slug__in=FEATURED_DJANGO_PROJECT_SLUGS)
+            .prefetch_related('technologies')
+        )
+        base_url = f'https://{settings.SITE_DOMAIN}'
+        context['breadcrumbs_json_ld'] = breadcrumbs_json_ld([
+            ('Home', f'{base_url}/'),
+            ('Hire a Django Developer', f"{base_url}{reverse('core:hire_django_developer')}"),
+        ])
         return context
 
 

@@ -4,6 +4,8 @@ from django.urls import reverse
 
 from apps.core.seo import is_thin_content
 
+MAX_PROJECT_IMAGES = 10
+
 
 class WebProject(models.Model):
     STATUS_CHOICES = [

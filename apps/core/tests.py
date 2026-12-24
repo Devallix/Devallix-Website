@@ -10,7 +10,9 @@ from django.utils import timezone
 
 from apps.blog.models import BlogPost
 from apps.core.models import SiteSettings
+from apps.core.sitemaps import StaticViewSitemap
 from apps.desktop_apps.models import DesktopApplication
+from apps.web_projects.models import WebProject
 
 ROBOTS_AGENTS = [
     'Googlebot',
@@ -257,3 +259,54 @@ class EmailObfuscationTests(TestCase):
         rendered = obfuscated_email('devallix@yahoo.com')
         self.assertNotIn('devallix@yahoo.com', rendered)
         self.assertIn('devallix&#64;yahoo&#46;com', rendered)
+
+
+class HireDjangoDeveloperPageTests(TestCase):
+    def setUp(self):
+        self.url = '/hire-django-developer/'
+
+    def test_seo_settings_and_copy(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Hire a Django Developer for Python Web Apps | Devallix')
+        self.assertContains(
+            response,
+            'Hire a Django developer to build online stores, management systems and custom web apps.',
+        )
+        self.assertContains(response, '<h1 class="section-title">Hire a Django Developer</h1>')
+        self.assertContains(response, 'What I can build for you')
+        self.assertContains(response, 'How we work together')
+        self.assertContains(response, 'Common questions')
+        self.assertContains(response, 'Start your project')
+        self.assertContains(response, 'https://github.com/Devallix/Django-ecommerce')
+        self.assertContains(response, 'devallix&#64;yahoo&#46;com')
+
+    def test_includes_all_published_django_projects(self):
+        WebProject.objects.create(
+            name='Other Django App',
+            slug='other-django-app',
+            short_description='Another Django application',
+            description='Built with Django and Python.',
+            status='completed',
+        )
+        WebProject.objects.create(
+            name='Unfinished Django App',
+            slug='unfinished-django-app',
+            short_description='In progress',
+            description='Built with Django.',
+            status='in_progress',
+        )
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Other Django App')
+        self.assertNotContains(response, 'Unfinished Django App')
+        self.assertEqual(
+            [project.slug for project in response.context['additional_django_projects']],
+            ['other-django-app'],
+        )
+
+    def test_navbar_home_and_sitemap_links(self):
+        home = self.client.get('/')
+        self.assertEqual(home.status_code, 200)
+        self.assertContains(home, 'Hire a Django Developer')
+        self.assertContains(home, 'href="/hire-django-developer/" class="nav-cta-btn"')
+        self.assertIn('core:hire_django_developer', StaticViewSitemap().items())

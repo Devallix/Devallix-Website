@@ -21,7 +21,7 @@ import os
 import re
 import uuid
 from apps.desktop_apps.models import DesktopApplication, ApplicationVersion, ApplicationCategory, Screenshot
-from apps.web_projects.models import WebProject
+from apps.web_projects.models import WebProject, ProjectImage
 from apps.mobile_apps.models import MobileApp
 from apps.graphic_design.models import GraphicDesignProject
 from apps.portfolio.models import Skill, SkillCategory, Technology
@@ -231,7 +231,28 @@ class ProjectListView(DashboardLoginRequiredMixin, ListView):
         return qs
 
 
-class ProjectCreateView(DashboardLoginRequiredMixin, SuccessMessageMixin, CreateView):
+class ProjectScreenshotsMixin:
+    """Persist uploaded screenshots and removals submitted with ProjectForm."""
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        deletions = form.get_screenshot_deletions()
+        for screenshot in deletions:
+            screenshot.image.delete(save=False)
+        deletions.delete()
+
+        next_order = self.object.images.count()
+        for uploaded in form.cleaned_data.get('screenshots') or []:
+            ProjectImage.objects.create(
+                project=self.object,
+                image=uploaded,
+                display_order=next_order,
+            )
+            next_order += 1
+        return response
+
+
+class ProjectCreateView(ProjectScreenshotsMixin, DashboardLoginRequiredMixin, SuccessMessageMixin, CreateView):
     model = WebProject
     template_name = 'dashboard/project_form.html'
     form_class = ProjectForm
@@ -239,7 +260,7 @@ class ProjectCreateView(DashboardLoginRequiredMixin, SuccessMessageMixin, Create
     success_message = 'Project created successfully.'
 
 
-class ProjectUpdateView(DashboardLoginRequiredMixin, SuccessMessageMixin, UpdateView):
+class ProjectUpdateView(ProjectScreenshotsMixin, DashboardLoginRequiredMixin, SuccessMessageMixin, UpdateView):
     model = WebProject
     template_name = 'dashboard/project_form.html'
     form_class = ProjectForm

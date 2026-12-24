@@ -30,6 +30,7 @@ class StaticViewSitemap(CanonicalDomainSitemap):
             'core:home',
             'core:about',
             'core:skills',
+            'core:hire_django_developer',
             'portfolio:portfolio',
             'desktop_apps:app_list',
             'web_projects:project_list',

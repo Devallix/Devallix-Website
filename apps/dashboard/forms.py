@@ -1,8 +1,10 @@
 from django import forms
+from django.template.loader import render_to_string
 from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Layout, Row, Column, Field, Submit, HTML, Div, ButtonHolder
+from crispy_forms.layout import Layout, LayoutObject, Row, Column, Field, Submit, HTML, Div, ButtonHolder
+from PIL import Image
 from apps.desktop_apps.models import DesktopApplication, ApplicationVersion, ApplicationCategory
-from apps.web_projects.models import WebProject
+from apps.web_projects.models import WebProject, ProjectImage, MAX_PROJECT_IMAGES
 from apps.mobile_apps.models import MobileApp
 from apps.graphic_design.models import GraphicDesignProject
 from apps.portfolio.models import Skill, SkillCategory
@@ -195,7 +197,44 @@ class VersionForm(forms.ModelForm):
         )
 
 
+class MultipleFileInput(forms.FileInput):
+    allow_multiple_selected = True
+
+
+class MultipleScreenshotField(forms.FileField):
+    """FileField that accepts multiple uploaded images as a list."""
+
+    def to_python(self, data):
+        if not data:
+            return []
+        files = data if isinstance(data, (list, tuple)) else [data]
+        return [super().to_python(item) for item in files]
+
+
+class ExistingProjectScreenshots(LayoutObject):
+    """Renders the current project screenshots with checkboxes for removal."""
+
+    template = 'dashboard/includes/project_screenshots_field.html'
+
+    def render(self, form, context, **kwargs):
+        screenshots = form.instance.images.all() if form.instance.pk else []
+        return render_to_string(self.template, {
+            'screenshots': screenshots,
+            'max_screenshots': MAX_PROJECT_IMAGES,
+        })
+
+
 class ProjectForm(forms.ModelForm):
+    screenshots = MultipleScreenshotField(
+        required=False,
+        label='Upload screenshots',
+        widget=MultipleFileInput(attrs={
+            'class': 'form-control',
+            'accept': 'image/*',
+        }),
+        help_text=f'Select one or more images. A web app can have at most {MAX_PROJECT_IMAGES} screenshots in total.',
+    )
+
     class Meta:
         model = WebProject
         fields = [
@@ -232,6 +271,10 @@ class ProjectForm(forms.ModelForm):
                 Column('status', css_class='col-md-6'),
             ),
             HTML('<hr class="my-4" style="border-color:var(--border-color);">'),
+            HTML('<h6 class="fw-bold mb-3" style="color:var(--accent);"><i class="fas fa-images me-2"></i>Screenshots</h6>'),
+            ExistingProjectScreenshots(),
+            Field('screenshots'),
+            HTML('<hr class="my-4" style="border-color:var(--border-color);">'),
             HTML('<h6 class="fw-bold mb-3" style="color:var(--accent);"><i class="fas fa-link me-2"></i>Links</h6>'),
             Row(
                 Column('live_demo_url', css_class='col-md-6'),
@@ -251,6 +294,49 @@ class ProjectForm(forms.ModelForm):
                 Submit('submit', 'Save Project', css_class='btn btn-accent mt-3')
             ),
         )
+
+    def get_screenshot_deletions(self):
+        """Return the existing screenshots selected for deletion in this submission."""
+        values = self.data.getlist('delete_screenshots') if hasattr(self.data, 'getlist') else []
+        ids = []
+        for value in values:
+            try:
+                ids.append(int(value))
+            except (TypeError, ValueError):
+                continue
+        if not self.instance.pk or not ids:
+            return ProjectImage.objects.none()
+        return self.instance.images.filter(pk__in=ids)
+
+    def clean_screenshots(self):
+        files = self.files.getlist('screenshots') if hasattr(self.files, 'getlist') else []
+        if len(files) > MAX_PROJECT_IMAGES:
+            raise forms.ValidationError(
+                f'Select at most {MAX_PROJECT_IMAGES} screenshots at a time.'
+            )
+        for uploaded in files:
+            try:
+                with Image.open(uploaded) as image:
+                    image.verify()
+            except Exception:
+                raise forms.ValidationError('Each screenshot must be a valid image file.')
+            uploaded.seek(0)
+        return files
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if self.errors:
+            return cleaned_data
+        existing = self.instance.images.count() if self.instance.pk else 0
+        remaining = existing - self.get_screenshot_deletions().count()
+        new_files = len(cleaned_data.get('screenshots') or [])
+        if remaining + new_files > MAX_PROJECT_IMAGES:
+            self.add_error(
+                'screenshots',
+                f'A web app can have at most {MAX_PROJECT_IMAGES} screenshots. '
+                'Remove existing screenshots or upload fewer new ones.',
+            )
+        return cleaned_data
 
 
 class SkillForm(DisplayOrderMixin, forms.ModelForm):

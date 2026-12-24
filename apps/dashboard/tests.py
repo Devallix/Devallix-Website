@@ -1,15 +1,22 @@
 from datetime import timedelta
+from io import BytesIO
+import shutil
+import tempfile
 
-from django.test import TestCase, Client
+from django.conf import settings
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, Client, override_settings
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.utils import timezone
+from PIL import Image
 
 from apps.blog.models import BlogPost, BlogCategory, Comment, PostLike
 from apps.contact.models import ContactMessage
 from apps.desktop_apps.models import DesktopApplication
 from apps.downloads.models import Download
 from apps.newsletter.models import NewsletterSubscriber
+from apps.web_projects.models import WebProject, ProjectImage, MAX_PROJECT_IMAGES
 
 User = get_user_model()
 
@@ -332,3 +339,103 @@ class DownloadStatsDashboardTests(TestCase):
         self.client.force_login(self.regular_user)
         response = self.client.get(self.url)
         self.assertNotEqual(response.status_code, 200)
+
+
+@override_settings(MEDIA_ROOT=tempfile.mkdtemp(prefix='portfolio-test-media-'))
+class ProjectScreenshotsTests(TestCase):
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        shutil.rmtree(settings.MEDIA_ROOT, ignore_errors=True)
+
+    @staticmethod
+    def make_image(name='shot.png'):
+        buffer = BytesIO()
+        Image.new('RGB', (20, 10), color='blue').save(buffer, format='PNG')
+        return SimpleUploadedFile(name, buffer.getvalue(), content_type='image/png')
+
+    def setUp(self):
+        self.staff_user = User.objects.create_user(
+            username='screenshots_staff',
+            email='screenshots@example.com',
+            password='testpassword123',
+            is_staff=True,
+        )
+        self.client.force_login(self.staff_user)
+        self.project = WebProject.objects.create(
+            name='Hire Django App',
+            short_description='Test project',
+            description='A test web project.',
+        )
+
+    def base_data(self):
+        return {
+            'name': self.project.name,
+            'short_description': self.project.short_description,
+            'description': self.project.description,
+            'status': 'completed',
+        }
+
+    def test_edit_form_renders_existing_screenshots_and_multiple_upload(self):
+        ProjectImage.objects.create(
+            project=self.project, image=self.make_image('existing.png'), caption='Home',
+        )
+        response = self.client.get(reverse('dashboard:project_edit', kwargs={'pk': self.project.pk}))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'name="delete_screenshots"')
+        self.assertContains(response, 'multiple')
+        self.assertContains(response, '1 of 10 screenshots uploaded')
+
+    def test_upload_screenshots_and_public_lightbox(self):
+        response = self.client.post(
+            reverse('dashboard:project_edit', kwargs={'pk': self.project.pk}),
+            {**self.base_data(), 'screenshots': [self.make_image('a.png'), self.make_image('b.png')]},
+        )
+        self.assertEqual(response.status_code, 302)
+        images = list(self.project.images.all())
+        self.assertEqual(len(images), 2)
+        self.assertEqual([img.display_order for img in images], [0, 1])
+
+        public = self.client.get(self.project.get_absolute_url())
+        self.assertEqual(public.status_code, 200)
+        self.assertContains(public, 'projectScreenshotModal')
+        self.assertContains(public, 'data-bs-toggle="modal"')
+        self.assertContains(public, images[0].image.url)
+
+    def test_max_ten_screenshots_enforced(self):
+        for i in range(MAX_PROJECT_IMAGES):
+            ProjectImage.objects.create(
+                project=self.project, image=self.make_image(f'existing{i}.png'),
+            )
+        url = reverse('dashboard:project_edit', kwargs={'pk': self.project.pk})
+        response = self.client.post(
+            url, {**self.base_data(), 'screenshots': [self.make_image('extra.png')]},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'at most 10 screenshots')
+        self.assertEqual(self.project.images.count(), MAX_PROJECT_IMAGES)
+
+        # Removing one allows one new upload.
+        first = self.project.images.first()
+        response = self.client.post(
+            url,
+            {**self.base_data(), 'delete_screenshots': [first.pk],
+             'screenshots': [self.make_image('replacement.png')]},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.project.images.count(), MAX_PROJECT_IMAGES)
+        self.assertFalse(self.project.images.filter(pk=first.pk).exists())
+
+    def test_rejects_more_than_ten_new_files_and_invalid_images(self):
+        url = reverse('dashboard:project_create')
+        too_many = {**self.base_data(), 'name': 'Another App',
+                    'screenshots': [self.make_image(f'new{i}.png') for i in range(11)]}
+        response = self.client.post(url, too_many)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'at most 10 screenshots')
+
+        bad = {**self.base_data(), 'name': 'Another App',
+               'screenshots': [SimpleUploadedFile('bad.png', b'not an image', content_type='image/png')]}
+        response = self.client.post(url, bad)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'valid image file')

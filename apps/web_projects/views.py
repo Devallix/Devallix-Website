@@ -44,7 +44,7 @@ class ProjectDetailView(DetailView):
     context_object_name = 'project'
 
     def get_queryset(self):
-        return WebProject.objects.filter(status='completed').prefetch_related('technologies')
+        return WebProject.objects.filter(status='completed').prefetch_related('technologies', 'images')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
