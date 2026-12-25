@@ -1,0 +1,67 @@
+<style>
+.screenshot-lightbox-trigger { cursor: zoom-in; }
+.screenshot-lightbox-trigger:hover img { opacity: 0.92; transform: scale(1.01); }
+</style>
+
+<div class="modal fade" id="screenshotLightbox" tabindex="-1" aria-labelledby="screenshotLightboxLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content" style="background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-lg);">
+            <div class="modal-header" style="border-color:var(--border-color);">
+                <h5 class="modal-title fw-bold" id="screenshotLightboxLabel" style="color:var(--text-white);">{{ title|default:'Screenshots' }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter:invert(1);"></button>
+            </div>
+            <div class="modal-body text-center p-3" style="background:var(--bg-primary);">
+                <img id="screenshotLightboxImage" src="" alt="{{ title|default:'Project' }} screenshot" style="max-width:100%;max-height:78vh;object-fit:contain;border-radius:var(--radius-sm);">
+                <p id="screenshotLightboxCaption" class="mt-2 mb-0" style="color:var(--text-dim);font-size:0.9rem;"></p>
+            </div>
+            <div class="modal-footer justify-content-between" style="border-color:var(--border-color);">
+                <button type="button" class="btn btn-outline-custom btn-sm" id="screenshotLightboxPrev"><i class="fas fa-chevron-left me-1"></i> Previous</button>
+                <span id="screenshotLightboxCounter" style="color:var(--text-dim);font-size:0.85rem;"></span>
+                <button type="button" class="btn btn-outline-custom btn-sm" id="screenshotLightboxNext">Next <i class="fas fa-chevron-right ms-1"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modalEl = document.getElementById('screenshotLightbox');
+    if (!modalEl) return;
+
+    const triggers = Array.from(document.querySelectorAll('.screenshot-lightbox-trigger'));
+    const modalImage = document.getElementById('screenshotLightboxImage');
+    const captionEl = document.getElementById('screenshotLightboxCaption');
+    const counterEl = document.getElementById('screenshotLightboxCounter');
+    const footerEl = modalEl.querySelector('.modal-footer');
+    const prevBtn = document.getElementById('screenshotLightboxPrev');
+    const nextBtn = document.getElementById('screenshotLightboxNext');
+    let currentIndex = 0;
+
+    if (footerEl) footerEl.style.display = triggers.length > 1 ? '' : 'none';
+
+    function showScreenshot(index) {
+        currentIndex = (index + triggers.length) % triggers.length;
+        const trigger = triggers[currentIndex];
+        modalImage.src = trigger.dataset.src;
+        modalImage.alt = trigger.dataset.caption || 'Screenshot';
+        captionEl.textContent = trigger.dataset.caption || '';
+        if (counterEl) counterEl.textContent = (currentIndex + 1) + ' / ' + triggers.length;
+    }
+
+    modalEl.addEventListener('show.bs.modal', function (event) {
+        const index = triggers.indexOf(event.relatedTarget);
+        showScreenshot(index >= 0 ? index : 0);
+    });
+
+    modalEl.addEventListener('hidden.bs.modal', function () {
+        modalImage.removeAttribute('src');
+    });
+
+    if (prevBtn) prevBtn.addEventListener('click', function () { showScreenshot(currentIndex - 1); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { showScreenshot(currentIndex + 1); });
+    modalEl.addEventListener('keydown', function (event) {
+        if (event.key === 'ArrowLeft') showScreenshot(currentIndex - 1);
+        if (event.key === 'ArrowRight') showScreenshot(currentIndex + 1);
+    });
+});
+</script>

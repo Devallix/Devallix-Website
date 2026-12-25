@@ -81,7 +81,7 @@
                         <div class="swiper-wrapper">
                             {% for img in project_images %}
                             <div class="swiper-slide">
-                                <button type="button" class="project-screenshot-trigger p-0 border-0 w-100" data-bs-toggle="modal" data-bs-target="#projectScreenshotModal" data-src="{{ img.image.url }}" data-caption="{{ img.caption|default:project.name }}" style="background:none;" aria-label="Preview screenshot {{ forloop.counter }}">
+                                <button type="button" class="screenshot-lightbox-trigger p-0 border-0 w-100" data-bs-toggle="modal" data-bs-target="#screenshotLightbox" data-src="{{ img.image.url }}" data-caption="{{ img.caption|default:project.name }}" style="background:none;" aria-label="Preview screenshot {{ forloop.counter }}">
                                     <img src="{{ img.image.url }}" alt="{{ img.caption|default:project.name }}" width="800" height="320" loading="lazy" decoding="async" style="width:100%;border-radius:var(--radius-md);object-fit:cover;height:320px;transition:transform 0.2s,opacity 0.2s;">
                                 </button>
                                 {% if img.caption %}
@@ -94,27 +94,7 @@
                     </div>
                 </div>
 
-                <div class="modal fade" id="projectScreenshotModal" tabindex="-1" aria-labelledby="projectScreenshotModalLabel" aria-hidden="true">
-                    <div class="modal-dialog modal-xl modal-dialog-centered">
-                        <div class="modal-content" style="background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-lg);">
-                            <div class="modal-header" style="border-color:var(--border-color);">
-                                <h5 class="modal-title fw-bold" id="projectScreenshotModalLabel" style="color:var(--text-white);">{{ project.name }} Screenshots</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter:invert(1);"></button>
-                            </div>
-                            <div class="modal-body text-center p-3" style="background:var(--bg-primary);">
-                                <img id="projectScreenshotModalImage" src="" alt="{{ project.name }} screenshot" style="max-width:100%;max-height:78vh;object-fit:contain;border-radius:var(--radius-sm);">
-                                <p id="projectScreenshotModalCaption" class="mt-2 mb-0" style="color:var(--text-dim);font-size:0.9rem;"></p>
-                            </div>
-                            {% if project_images|length > 1 %}
-                            <div class="modal-footer justify-content-between" style="border-color:var(--border-color);">
-                                <button type="button" class="btn btn-outline-custom btn-sm" id="projectScreenshotPrev"><i class="fas fa-chevron-left me-1"></i> Previous</button>
-                                <span id="projectScreenshotCounter" style="color:var(--text-dim);font-size:0.85rem;"></span>
-                                <button type="button" class="btn btn-outline-custom btn-sm" id="projectScreenshotNext">Next <i class="fas fa-chevron-right ms-1"></i></button>
-                            </div>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
+                {% include 'includes/screenshot_lightbox.html' with title=project.name|add:' Screenshots' %}
                 {% endif %}
 
                 <div class="mb-5" data-aos="fade-up">
@@ -236,50 +216,4 @@
         {% endif %}
     </div>
 </section>
-{% endblock %}
-
-{% block extra_js %}
-<style>
-.project-screenshot-trigger { cursor: zoom-in; }
-.project-screenshot-trigger:hover img { opacity: 0.92; transform: scale(1.01); }
-</style>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const modalEl = document.getElementById('projectScreenshotModal');
-    if (!modalEl) return;
-
-    const triggers = Array.from(document.querySelectorAll('.project-screenshot-trigger'));
-    const modalImage = document.getElementById('projectScreenshotModalImage');
-    const captionEl = document.getElementById('projectScreenshotModalCaption');
-    const counterEl = document.getElementById('projectScreenshotCounter');
-    let currentIndex = 0;
-
-    function showScreenshot(index) {
-        currentIndex = (index + triggers.length) % triggers.length;
-        const trigger = triggers[currentIndex];
-        modalImage.src = trigger.dataset.src;
-        modalImage.alt = trigger.dataset.caption;
-        captionEl.textContent = trigger.dataset.caption || '';
-        if (counterEl) counterEl.textContent = (currentIndex + 1) + ' / ' + triggers.length;
-    }
-
-    modalEl.addEventListener('show.bs.modal', function (event) {
-        const index = triggers.indexOf(event.relatedTarget);
-        showScreenshot(index >= 0 ? index : 0);
-    });
-
-    modalEl.addEventListener('hidden.bs.modal', function () {
-        modalImage.removeAttribute('src');
-    });
-
-    const prevBtn = document.getElementById('projectScreenshotPrev');
-    const nextBtn = document.getElementById('projectScreenshotNext');
-    if (prevBtn) prevBtn.addEventListener('click', function () { showScreenshot(currentIndex - 1); });
-    if (nextBtn) nextBtn.addEventListener('click', function () { showScreenshot(currentIndex + 1); });
-    modalEl.addEventListener('keydown', function (event) {
-        if (event.key === 'ArrowLeft') showScreenshot(currentIndex - 1);
-        if (event.key === 'ArrowRight') showScreenshot(currentIndex + 1);
-    });
-});
-</script>
 {% endblock %}

@@ -20,7 +20,8 @@ import base64
 import os
 import re
 import uuid
-from apps.desktop_apps.models import DesktopApplication, ApplicationVersion, ApplicationCategory, Screenshot
+from PIL import Image
+from apps.desktop_apps.models import DesktopApplication, ApplicationVersion, ApplicationCategory, Screenshot, MAX_SCREENSHOTS
 from apps.web_projects.models import WebProject, ProjectImage
 from apps.mobile_apps.models import MobileApp
 from apps.graphic_design.models import GraphicDesignProject
@@ -132,7 +133,28 @@ class AppListView(DashboardLoginRequiredMixin, ListView):
         return context
 
 
-class AppCreateView(DashboardLoginRequiredMixin, SuccessMessageMixin, CreateView):
+class DesktopAppScreenshotsMixin:
+    """Persist uploaded screenshots and removals submitted with AppForm."""
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        deletions = form.get_screenshot_deletions()
+        for screenshot in deletions:
+            screenshot.image.delete(save=False)
+        deletions.delete()
+
+        next_order = self.object.screenshots.count()
+        for uploaded in form.cleaned_data.get('screenshots') or []:
+            Screenshot.objects.create(
+                application=self.object,
+                image=uploaded,
+                display_order=next_order,
+            )
+            next_order += 1
+        return response
+
+
+class AppCreateView(DesktopAppScreenshotsMixin, DashboardLoginRequiredMixin, SuccessMessageMixin, CreateView):
     model = DesktopApplication
     template_name = 'dashboard/app_form.html'
     form_class = AppForm
@@ -144,7 +166,7 @@ class AppCreateView(DashboardLoginRequiredMixin, SuccessMessageMixin, CreateView
         return super().form_valid(form)
 
 
-class AppUpdateView(DashboardLoginRequiredMixin, SuccessMessageMixin, UpdateView):
+class AppUpdateView(DesktopAppScreenshotsMixin, DashboardLoginRequiredMixin, SuccessMessageMixin, UpdateView):
     model = DesktopApplication
     template_name = 'dashboard/app_form.html'
     form_class = AppForm
@@ -187,6 +209,7 @@ class AppDetailView(DashboardLoginRequiredMixin, TemplateView):
         context['application'] = get_object_or_404(DesktopApplication, pk=self.kwargs['pk'])
         context['versions'] = ApplicationVersion.objects.filter(application=context['application'])
         context['screenshots'] = Screenshot.objects.filter(application=context['application'])
+        context['max_screenshots'] = MAX_SCREENSHOTS
         return context
 
 
@@ -197,13 +220,41 @@ class ScreenshotUploadView(DashboardLoginRequiredMixin, View):
     def post(self, request, pk):
         app = get_object_or_404(DesktopApplication, pk=pk)
         images = request.FILES.getlist('images')
-        for i, image in enumerate(images):
+        if not images:
+            messages.error(request, 'Select at least one screenshot to upload.')
+            return redirect('dashboard:app_detail', pk=pk)
+        if len(images) > MAX_SCREENSHOTS:
+            messages.error(request, f'Select at most {MAX_SCREENSHOTS} screenshots at a time.')
+            return redirect('dashboard:app_detail', pk=pk)
+        for image in images:
+            try:
+                with Image.open(image) as img:
+                    img.verify()
+                image.seek(0)
+            except Exception:
+                messages.error(request, 'Each screenshot must be a valid image file.')
+                return redirect('dashboard:app_detail', pk=pk)
+
+        existing = app.screenshots.count()
+        if existing + len(images) > MAX_SCREENSHOTS:
+            messages.error(
+                request,
+                f'This desktop app can have at most {MAX_SCREENSHOTS} screenshots. '
+                'Delete existing screenshots or upload fewer new ones.',
+            )
+            return redirect('dashboard:app_detail', pk=pk)
+
+        next_order = existing
+        uploaded = 0
+        for image in images:
             Screenshot.objects.create(
                 application=app,
                 image=image,
-                display_order=i,
+                display_order=next_order,
             )
-        messages.success(request, f'{len(images)} screenshot(s) uploaded.')
+            next_order += 1
+            uploaded += 1
+        messages.success(request, f'{uploaded} screenshot(s) uploaded.')
         return redirect('dashboard:app_detail', pk=pk)
 
 

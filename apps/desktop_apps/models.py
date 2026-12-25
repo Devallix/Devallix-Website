@@ -3,6 +3,8 @@ from django.db import models
 from django.utils.text import slugify
 from django.urls import reverse
 
+MAX_SCREENSHOTS = 12
+
 
 class ApplicationCategory(models.Model):
     name = models.CharField(max_length=100)

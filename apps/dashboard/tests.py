@@ -13,7 +13,7 @@ from PIL import Image
 
 from apps.blog.models import BlogPost, BlogCategory, Comment, PostLike
 from apps.contact.models import ContactMessage
-from apps.desktop_apps.models import DesktopApplication
+from apps.desktop_apps.models import ApplicationCategory, DesktopApplication, Screenshot, MAX_SCREENSHOTS
 from apps.downloads.models import Download
 from apps.newsletter.models import NewsletterSubscriber
 from apps.web_projects.models import WebProject, ProjectImage, MAX_PROJECT_IMAGES
@@ -398,7 +398,7 @@ class ProjectScreenshotsTests(TestCase):
 
         public = self.client.get(self.project.get_absolute_url())
         self.assertEqual(public.status_code, 200)
-        self.assertContains(public, 'projectScreenshotModal')
+        self.assertContains(public, 'screenshotLightbox')
         self.assertContains(public, 'data-bs-toggle="modal"')
         self.assertContains(public, images[0].image.url)
 
@@ -439,3 +439,126 @@ class ProjectScreenshotsTests(TestCase):
         response = self.client.post(url, bad)
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'valid image file')
+
+
+@override_settings(MEDIA_ROOT=tempfile.mkdtemp(prefix='portfolio-test-media-'))
+class DesktopAppScreenshotsTests(TestCase):
+    @staticmethod
+    def make_image(name='shot.png'):
+        buffer = BytesIO()
+        Image.new('RGB', (20, 10), color='green').save(buffer, format='PNG')
+        return SimpleUploadedFile(name, buffer.getvalue(), content_type='image/png')
+
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        shutil.rmtree(settings.MEDIA_ROOT, ignore_errors=True)
+
+    def setUp(self):
+        self.staff_user = User.objects.create_user(
+            username='desktop_screenshots_staff',
+            email='desktop-screenshots@example.com',
+            password='testpassword123',
+            is_staff=True,
+        )
+        self.client.force_login(self.staff_user)
+        self.category = ApplicationCategory.objects.create(name='Utilities')
+        self.app = DesktopApplication.objects.create(
+            name='Test Desktop App',
+            category=self.category,
+            short_description='Test app',
+            description='A test desktop app.',
+        )
+
+    def base_data(self):
+        return {
+            'name': self.app.name,
+            'category': self.category.pk,
+            'short_description': self.app.short_description,
+            'description': self.app.description,
+            'version': self.app.version,
+            'platform': self.app.platform,
+            'license_type': self.app.license_type,
+            'published': 'on',
+        }
+
+    def test_edit_form_and_dashboard_detail_render_upload_fields(self):
+        Screenshot.objects.create(application=self.app, image=self.make_image('one.png'))
+        edit = self.client.get(reverse('dashboard:app_edit', kwargs={'pk': self.app.pk}))
+        self.assertEqual(edit.status_code, 200)
+        self.assertContains(edit, 'name="screenshots"')
+        self.assertContains(edit, 'multiple')
+        self.assertContains(edit, 'name="delete_screenshots"')
+        self.assertContains(edit, f'1 of {MAX_SCREENSHOTS} screenshots uploaded')
+
+        detail = self.client.get(reverse('dashboard:app_detail', kwargs={'pk': self.app.pk}))
+        self.assertEqual(detail.status_code, 200)
+        self.assertContains(detail, 'name="images"')
+        self.assertContains(detail, 'multiple')
+        self.assertContains(detail, f'1 of {MAX_SCREENSHOTS} screenshots uploaded')
+
+    def test_app_form_upload_and_public_lightbox(self):
+        response = self.client.post(
+            reverse('dashboard:app_edit', kwargs={'pk': self.app.pk}),
+            {**self.base_data(), 'screenshots': [self.make_image('a.png'), self.make_image('b.png')]},
+        )
+        self.assertEqual(response.status_code, 302)
+        images = list(self.app.screenshots.all())
+        self.assertEqual(len(images), 2)
+        self.assertEqual([img.display_order for img in images], [0, 1])
+
+        public = self.client.get(self.app.get_absolute_url())
+        self.assertEqual(public.status_code, 200)
+        self.assertContains(public, 'screenshotLightbox')
+        self.assertContains(public, 'screenshot-lightbox-trigger')
+        self.assertContains(public, images[0].image.url)
+
+    def test_detail_page_upload_enforces_max_twelve(self):
+        url = reverse('dashboard:screenshot_upload', kwargs={'pk': self.app.pk})
+        response = self.client.post(
+            url, {'images': [self.make_image(f'shot{i}.png') for i in range(MAX_SCREENSHOTS)]},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.app.screenshots.count(), MAX_SCREENSHOTS)
+
+        too_many = self.client.post(
+            url, {'images': [self.make_image('extra.png')]}, follow=True,
+        )
+        self.assertEqual(too_many.status_code, 200)
+        self.assertContains(too_many, 'at most 12 screenshots')
+        self.assertEqual(self.app.screenshots.count(), MAX_SCREENSHOTS)
+
+        bad = self.client.post(
+            reverse('dashboard:screenshot_upload', kwargs={'pk': self.app.pk}),
+            {'images': [SimpleUploadedFile('bad.png', b'not an image', content_type='image/png')]},
+            follow=True,
+        )
+        self.assertEqual(bad.status_code, 200)
+        self.assertContains(bad, 'valid image file')
+        self.assertEqual(self.app.screenshots.count(), MAX_SCREENSHOTS)
+
+        public = self.client.get(self.app.get_absolute_url())
+        self.assertContains(public, 'screenshotLightbox')
+
+    def test_app_form_max_twelve_and_removal(self):
+        for i in range(MAX_SCREENSHOTS):
+            Screenshot.objects.create(
+                application=self.app, image=self.make_image(f'existing{i}.png'),
+            )
+        url = reverse('dashboard:app_edit', kwargs={'pk': self.app.pk})
+        response = self.client.post(
+            url, {**self.base_data(), 'screenshots': [self.make_image('extra.png')]},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'at most 12 screenshots')
+        self.assertEqual(self.app.screenshots.count(), MAX_SCREENSHOTS)
+
+        first = self.app.screenshots.first()
+        response = self.client.post(
+            url,
+            {**self.base_data(), 'delete_screenshots': [first.pk],
+             'screenshots': [self.make_image('replacement.png')]},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.app.screenshots.count(), MAX_SCREENSHOTS)
+        self.assertFalse(self.app.screenshots.filter(pk=first.pk).exists())

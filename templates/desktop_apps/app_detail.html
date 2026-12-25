@@ -84,11 +84,14 @@
                 {% if screenshots %}
                 <div class="mb-5" data-aos="fade-up">
                     <h4 class="fw-bold mb-3"><i class="fas fa-images me-2" style="color:var(--accent-primary);"></i>Screenshots</h4>
+                    <p style="color:var(--text-dim);font-size:0.9rem;">Click any screenshot to view it larger.</p>
                     <div class="swiper">
                         <div class="swiper-wrapper">
                             {% for screenshot in screenshots %}
                             <div class="swiper-slide">
-                                <img src="{{ screenshot.image.url }}" alt="{{ screenshot.caption|default:app.name }} screenshot" width="800" height="300" loading="lazy" decoding="async" style="width:100%;border-radius:var(--radius-md);object-fit:cover;height:300px;">
+                                <button type="button" class="screenshot-lightbox-trigger p-0 border-0 w-100" data-bs-toggle="modal" data-bs-target="#screenshotLightbox" data-src="{{ screenshot.image.url }}" data-caption="{{ screenshot.caption|default:app.name }}" style="background:none;" aria-label="Preview screenshot {{ forloop.counter }}">
+                                    <img src="{{ screenshot.image.url }}" alt="{{ screenshot.caption|default:app.name }} screenshot" width="800" height="320" loading="lazy" decoding="async" style="width:100%;border-radius:var(--radius-md);object-fit:cover;height:320px;transition:transform 0.2s,opacity 0.2s;">
+                                </button>
                                 {% if screenshot.caption %}
                                 <p class="text-center mt-2" style="color:var(--text-dim);font-size:0.85rem;">{{ screenshot.caption }}</p>
                                 {% endif %}
@@ -98,6 +101,7 @@
                         <div class="swiper-pagination"></div>
                     </div>
                 </div>
+                {% include 'includes/screenshot_lightbox.html' with title=app.name|add:' Screenshots' %}
                 {% endif %}
 
                 <!-- Description -->

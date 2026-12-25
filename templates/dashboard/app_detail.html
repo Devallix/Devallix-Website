@@ -195,17 +195,17 @@
             </div>
 
             <div class="dashboard-card mb-4">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="fw-bold mb-0" style="color:var(--accent);"><i class="fas fa-camera me-1"></i> Screenshots</h6>
-                    <a href="{% url 'dashboard:screenshot_upload' pk=application.pk %}" class="btn btn-accent btn-sm">
-                        <i class="fas fa-upload me-1"></i> Upload
-                    </a>
+                <div class="mb-3">
+                    <h6 class="fw-bold mb-1" style="color:var(--accent);"><i class="fas fa-images me-1"></i> Screenshots</h6>
+                    <div style="color:var(--text-dim);font-size:0.85rem;">{{ screenshots|length }} of {{ max_screenshots }} screenshots uploaded.</div>
                 </div>
-                <div class="row g-2">
+
+                {% if screenshots %}
+                <div class="row g-2 mb-3">
                     {% for screenshot in screenshots %}
-                    <div class="col-6">
-                        <div style="position:relative;border-radius:10px;overflow:hidden;">
-                            <img src="{{ screenshot.image.url }}" alt="{{ screenshot.caption }}" style="width:100%;height:100px;object-fit:cover;">
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <div style="position:relative;border:1px solid var(--border-color);border-radius:10px;overflow:hidden;background:var(--bg-secondary);">
+                            <img src="{{ screenshot.image.url }}" alt="{{ screenshot.caption|default:'Screenshot' }}" style="width:100%;height:110px;object-fit:cover;display:block;">
                             <form method="post" action="{% url 'dashboard:screenshot_delete' pk=screenshot.pk %}" style="position:absolute;top:4px;right:4px;">
                                 {% csrf_token %}
                                 <button type="submit" class="btn btn-sm" style="background:rgba(220,53,69,0.8);color:#fff;padding:2px 6px;font-size:0.7rem;" title="Delete" onclick="return confirm('Delete this screenshot?');">
@@ -214,12 +214,21 @@
                             </form>
                         </div>
                     </div>
-                    {% empty %}
-                    <div class="col-12 text-center" style="color:var(--text-dim);font-size:0.85rem;padding:1rem;">
-                        No screenshots uploaded.
-                    </div>
                     {% endfor %}
                 </div>
+                {% else %}
+                <p style="color:var(--text-dim);font-size:0.85rem;margin-bottom:1rem;">No screenshots yet. You can upload up to {{ max_screenshots }} images.</p>
+                {% endif %}
+
+                <form method="post" action="{% url 'dashboard:screenshot_upload' pk=application.pk %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <label for="screenshotUpload" class="form-label fw-semibold" style="color:var(--text-muted);font-size:0.85rem;"><i class="fas fa-upload me-1"></i> Upload screenshots</label>
+                    <input type="file" id="screenshotUpload" name="images" multiple accept="image/*" class="form-control" style="background:var(--bg-secondary);border-color:var(--border-color);color:var(--text-muted);">
+                    <div style="color:var(--text-dim);font-size:0.8rem;margin-top:0.4rem;">Select one or more images. A desktop app can have at most {{ max_screenshots }} screenshots in total.</div>
+                    <button type="submit" class="btn btn-accent btn-sm mt-3">
+                        <i class="fas fa-upload me-1"></i> Upload screenshots
+                    </button>
+                </form>
             </div>
         </div>
     </div>
